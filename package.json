@@ -68,7 +68,7 @@
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.1",
     "@vitest/eslint-plugin": "1.6.28",
-    "angular-eslint": "22.6.0",
+    "angular-eslint": "22.8.0",
     "baseline-browser-mapping": "2.11.40",
     "eslint": "10.16.0",
     "eslint-plugin-rxjs-x": "1.0.6",
