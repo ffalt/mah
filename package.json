@@ -71,7 +71,7 @@
     "angular-eslint": "22.6.0",
     "baseline-browser-mapping": "2.11.40",
     "eslint": "10.16.0",
-    "eslint-plugin-rxjs-x": "1.0.6",
+    "eslint-plugin-rxjs-x": "1.0.7",
     "eslint-plugin-unicorn": "79.0.0",
     "eslint-plugin-vitest-globals": "1.6.1",
     "globals": "17.14.0",
