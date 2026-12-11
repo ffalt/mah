@@ -77,7 +77,7 @@
     "globals": "17.14.0",
     "jsdom": "31.0.1",
     "rimraf": "6.1.4",
-    "stylelint": "18.0.0",
+    "stylelint": "18.1.0",
     "stylelint-config-standard": "41.1.0",
     "stylelint-config-standard-scss": "18.0.0",
     "tslib": "2.9.1",
