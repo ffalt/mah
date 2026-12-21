@@ -819,9 +819,9 @@ describe('BoardComponent', () => {
 			fixture.detectChanges();
 
 			const stage = fixture.nativeElement.querySelector('g.stage');
-			const layers = [...stage.children].map((child: Element) => child.getAttribute('class'));
+			const layers = [...stage.querySelectorAll(':scope > g')].map((child: Element) => child.getAttribute('class'));
 			expect(layers).toEqual(['shadow-layer', 'body-layer']);
-			expect(stage.querySelectorAll(':scope > g.shadow-layer > rect.shadow')).toHaveLength(2);
+			expect(stage.querySelectorAll(':scope > g.shadow-layer > use.shadow')).toHaveLength(2);
 			expect(stage.querySelectorAll(':scope > g.body-layer > g.draw')).toHaveLength(2);
 		});
 
@@ -830,7 +830,7 @@ describe('BoardComponent', () => {
 			fixture.componentRef.setInput('stones', [stone]);
 			fixture.detectChanges();
 
-			const shadow = fixture.nativeElement.querySelector(':scope g.shadow-layer > rect.shadow');
+			const shadow = fixture.nativeElement.querySelector(':scope g.shadow-layer > use.shadow');
 			expect(shadow.style.opacity).toBe('');
 
 			stone.picked.set(true);
