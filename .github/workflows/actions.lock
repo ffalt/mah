@@ -10,7 +10,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'android-actions/setup-android@v4.0.4'
         - 'dtolnay/rust-toolchain@v1'
-        - 'gradle/actions@v6.4.1'
+        - 'gradle/actions@v6.5.0'
     '.github/workflows/app_docker.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
@@ -90,12 +90,12 @@ dependencies:
         repo_id: 288487894
     'dtolnay/rust-toolchain@v1':
         ref: 'v1'
-        commit: 'sha1-683b588c487a69d01f6c6ddf40f036ff682cc2c8'
+        commit: 'sha1-d915a31d3cb64096b97269d1c7dd6373c82e7d31'
         owner_id: 1940490
         repo_id: 260749683
-    'gradle/actions@v6.4.1':
-        ref: 'v6.4.1'
-        commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
+    'gradle/actions@v6.5.0':
+        ref: 'v6.5.0'
+        commit: 'sha1-e8fca55a592a1b6a1217db26eec54c8faaf5aceb'
         owner_id: 124156
         repo_id: 743626948
     'jamesives/github-pages-deploy-action@v4.9.0':
