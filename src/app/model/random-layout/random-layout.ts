@@ -27,7 +27,9 @@ export function generateRandomMappingRaw(mirrorX: boolean, mirrorY: boolean, mod
 }
 
 export function generateRandomMapping(
-	mirrorX: RandomSymmetry, mirrorY: RandomSymmetry, mode: RandomBaseLayerMode
+	mirrorX: RandomSymmetry,
+	mirrorY: RandomSymmetry,
+	mode: RandomBaseLayerMode
 ): Mapping {
 	const symmetricX = mirrorX === 'random' ? rng() < 0.5 : (mirrorX === 'true');
 	const symmetricY = mirrorY === 'random' ? rng() < 0.5 : (mirrorY === 'true');
@@ -62,7 +64,10 @@ export function retrySeeded(seed: string, generate: () => Mapping): Mapping {
 }
 
 export function generateSeededRandomMapping(
-	seed: string, mirrorX: RandomSymmetry, mirrorY: RandomSymmetry, mode: RandomBaseLayerMode
+	seed: string,
+	mirrorX: RandomSymmetry,
+	mirrorY: RandomSymmetry,
+	mode: RandomBaseLayerMode
 ): Mapping {
 	const mapping = retrySeeded(seed, () => generateRandomMapping(mirrorX, mirrorY, mode));
 	if (mapping.length > 0 || (mirrorX === 'false' && mirrorY === 'false')) {

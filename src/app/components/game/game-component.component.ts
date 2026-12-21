@@ -87,10 +87,22 @@ function callFullscreenMethod(
 		'[class.zen-mode]': 'zenMode()'
 	},
 	imports: [
-		BoardComponent, ControlsTopComponent, ControlsBottomComponent, ZenControlsComponent, GameMessageComponent, GameStartComponent, TranslatePipe,
+		BoardComponent,
+		ControlsTopComponent,
+		ControlsBottomComponent,
+		ZenControlsComponent,
+		GameMessageComponent,
+		GameStartComponent,
+		TranslatePipe,
 
-		HelpComponent, TilesInfoComponent, SettingsComponent, ChooseLayoutComponent, TutorialComponent, DialogComponent,
-		ChallengeHudComponent, DailyChallengeComponent
+		HelpComponent,
+		TilesInfoComponent,
+		SettingsComponent,
+		ChooseLayoutComponent,
+		TutorialComponent,
+		DialogComponent,
+		ChallengeHudComponent,
+		DailyChallengeComponent
 	]
 })
 export class GameComponent {
@@ -523,8 +535,7 @@ export class GameComponent {
 			}
 			const stones = this.game.board.stones().filter(s => (
 				((s.z === t1[0]) && (s.x === t1[1]) && (s.y === t1[2])) ||
-				((s.z === t2[0]) && (s.x === t2[1]) && (s.y === t2[2])))
-			);
+				((s.z === t2[0]) && (s.x === t2[1]) && (s.y === t2[2]))));
 			if (stones.length <= 1) {
 				return;
 			}

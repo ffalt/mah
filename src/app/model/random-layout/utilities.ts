@@ -90,9 +90,13 @@ export function isOdd(num: number): boolean {
 
 export function getRandomMode(): RandomBaseLayerMode {
 	const modes: NonEmptyArray<RandomBaseLayerMode> = [
-		'lines', 'lines', 'lines',
-		'checker', 'checker',
-		'areas', 'areas',
+		'lines',
+		'lines',
+		'lines',
+		'checker',
+		'checker',
+		'areas',
+		'areas',
 		'rings',
 		'cross',
 		'diamond',
@@ -204,9 +208,15 @@ export function hasMultipleLevels(mapping: Array<[number, number, number]>): boo
 export type CellsFunction = (x0: number, y0: number, w: number, h: number) => Array<[number, number]>;
 
 export function canPlace(
-	x0: number, y0: number, w: number, h: number,
-	occupied: Set<string>, blocked: Set<string>, usedSizes: Set<string>,
-	cells: Array<[number, number]>, allowReuse = false
+	x0: number,
+	y0: number,
+	w: number,
+	h: number,
+	occupied: Set<string>,
+	blocked: Set<string>,
+	usedSizes: Set<string>,
+	cells: Array<[number, number]>,
+	allowReuse = false
 ): boolean {
 	const sizeKey = `${w}x${h}`;
 	if (!allowReuse && usedSizes.has(sizeKey)) {

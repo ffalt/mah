@@ -114,28 +114,42 @@ describe('blocksOverlap', () => {
 
 	it('returns false when neighbors exist on a different z level', () => {
 		const present = new Set<string>([
-			key(1, 3, 3), key(1, 4, 3), key(1, 5, 3),
-			key(1, 3, 4), key(1, 5, 4),
-			key(1, 3, 5), key(1, 4, 5), key(1, 5, 5)
+			key(1, 3, 3),
+			key(1, 4, 3),
+			key(1, 5, 3),
+			key(1, 3, 4),
+			key(1, 5, 4),
+			key(1, 3, 5),
+			key(1, 4, 5),
+			key(1, 5, 5)
 		]);
 		expect(blocksOverlap(present, 0, 4, 4)).toBe(false);
 	});
 
 	it('returns true when all 8 neighbors are present on the same z', () => {
 		const present = new Set<string>([
-			key(0, 3, 3), key(0, 4, 3), key(0, 5, 3),
-			key(0, 3, 4), key(0, 5, 4),
-			key(0, 3, 5), key(0, 4, 5), key(0, 5, 5)
+			key(0, 3, 3),
+			key(0, 4, 3),
+			key(0, 5, 3),
+			key(0, 3, 4),
+			key(0, 5, 4),
+			key(0, 3, 5),
+			key(0, 4, 5),
+			key(0, 5, 5)
 		]);
 		expect(blocksOverlap(present, 0, 4, 4)).toBe(true);
 	});
 
 	it('returns false when tiles are 2 steps away (no adjacency)', () => {
 		const present = new Set<string>([
-			key(0, 2, 2), key(0, 6, 2),
-			key(0, 2, 6), key(0, 6, 6),
-			key(0, 4, 2), key(0, 4, 6),
-			key(0, 2, 4), key(0, 6, 4)
+			key(0, 2, 2),
+			key(0, 6, 2),
+			key(0, 2, 6),
+			key(0, 6, 6),
+			key(0, 4, 2),
+			key(0, 4, 6),
+			key(0, 2, 4),
+			key(0, 6, 4)
 		]);
 		expect(blocksOverlap(present, 0, 4, 4)).toBe(false);
 	});

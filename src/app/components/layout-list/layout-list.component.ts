@@ -55,9 +55,12 @@ export interface RandomLayoutGroup extends LayoutGroup {
 	templateUrl: './layout-list.component.html',
 	styleUrls: ['./layout-list.component.scss'],
 	imports: [
-		TranslatePipe, TranslateGroupPipe,
-		DeferLoadScrollHostDirective, LayoutListItemComponent,
-		IconMirrorVerticalComponent, IconMirrorHorizontalComponent,
+		TranslatePipe,
+		TranslateGroupPipe,
+		DeferLoadScrollHostDirective,
+		LayoutListItemComponent,
+		IconMirrorVerticalComponent,
+		IconMirrorHorizontalComponent,
 		ChipBarComponent
 	]
 })
@@ -73,7 +76,9 @@ export class LayoutListComponent implements OnInit, OnChanges {
 	readonly randomMirrorY = signal('random');
 	readonly randomGroup: RandomLayoutGroup = {
 		name: '',
-		layouts: [], expanded: signal(true), isRandom: true
+		layouts: [],
+		expanded: signal(true),
+		isRandom: true
 	};
 
 	readonly activeStopId = signal<string | undefined>(undefined);

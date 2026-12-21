@@ -240,7 +240,10 @@ describe('BoardComponent', () => {
 		function board(): NodeListOf<SVGGElement> {
 			// a row of three plus one below the middle tile
 			fixture.componentRef.setInput('stones', [
-				new Stone(0, 0, 0, 1, 1), new Stone(0, 2, 0, 2, 2), new Stone(0, 4, 0, 3, 3), new Stone(0, 2, 2, 4, 4)
+				new Stone(0, 0, 0, 1, 1),
+				new Stone(0, 2, 0, 2, 2),
+				new Stone(0, 4, 0, 3, 3),
+				new Stone(0, 2, 2, 4, 4)
 			]);
 			fixture.detectChanges();
 			return fixture.nativeElement.querySelectorAll('g.draw');

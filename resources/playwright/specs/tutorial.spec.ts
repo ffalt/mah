@@ -3,7 +3,11 @@ import {
 	ORIENTATIONS,
 	ensureOrientation,
 	loadLanguagesFromI18n,
-	setLanguage, startGame, openHelpDialog, startFirstLayout, screenshot
+	openHelpDialog,
+	setLanguage,
+	startGame,
+	startFirstLayout,
+	screenshot
 } from './common';
 
 test.describe('tutorial', () => {

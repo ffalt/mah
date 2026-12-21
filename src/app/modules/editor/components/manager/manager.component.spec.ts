@@ -177,7 +177,7 @@ describe('ManagerComponent', () => {
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
 			component.removeCustomLayout(event, layout);
 			expect(mockLayoutService.removeCustomLayout).toHaveBeenCalledWith([layout.id]);
-			expect((event.stopPropagation as Mock)).toHaveBeenCalled();
+			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 
 		it('should not remove anything when the confirmation is declined', () => {
@@ -195,7 +195,7 @@ describe('ManagerComponent', () => {
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
 			component.removeCustomLayouts(event);
 			expect(mockLayoutService.removeAllCustomLayouts).toHaveBeenCalled();
-			expect((event.stopPropagation as Mock)).toHaveBeenCalled();
+			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 
 		it('should not remove anything when the confirmation is declined', () => {
@@ -280,7 +280,10 @@ describe('ManagerComponent', () => {
 
 			let call = 0;
 			mockWorkerService.solve.mockImplementation((
-				_mapping: unknown, _rounds: number, _progress: unknown, finish: (result: Array<number>) => void
+				_mapping: unknown,
+				_rounds: number,
+				_progress: unknown,
+				finish: (result: Array<number>) => void
 			) => {
 				call++;
 				if (call === 1) {
@@ -302,7 +305,10 @@ describe('ManagerComponent', () => {
 			component.ngOnChanges({ inputLayouts: {} } as never);
 
 			mockWorkerService.solve.mockImplementation((
-				_mapping: unknown, _rounds: number, _progress: unknown, finish: (result: Array<number>) => void
+				_mapping: unknown,
+				_rounds: number,
+				_progress: unknown,
+				finish: (result: Array<number>) => void
 			) => {
 				finish([0, 10]);
 				return undefined;

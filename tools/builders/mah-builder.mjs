@@ -53,6 +53,7 @@ export function createIndexHtmlTransformer(config = {}) {
 	};
 }
 
+// eslint-disable-next-line unicorn/prefer-options-parameter
 export function buildDefine(config = {}, packageJson = {}) {
 	const name = "Mah Jong";
 	return {

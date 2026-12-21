@@ -220,8 +220,7 @@ export class PatternService {
 		const pattern = JSON.parse(json);
 		const maxColors = pattern.path.length + 1;
 		const colorCounts = Math.min(colors.length + 1, maxColors);
-		const svg = svgPattern(pattern.path, pattern.width, pattern.height, pattern.vHeight ?? 0, maxColors,
-			pattern.mode, ['', ...colors], colorCounts, 1, 1, pattern.spacing ?? [0, 0], 0, 1, 0, 0);
+		const svg = svgPattern(pattern.path, pattern.width, pattern.height, pattern.vHeight ?? 0, maxColors, pattern.mode, ['', ...colors], colorCounts, 1, 1, pattern.spacing ?? [0, 0], 0, 1, 0, 0);
 		return encodeCSSSVG(svg);
 	}
 }

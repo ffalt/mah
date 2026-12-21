@@ -177,7 +177,13 @@ describe('DailyChallengeComponent', () => {
 		TestBed.inject(AppService).lang.set('de');
 		fixture.detectChanges();
 		expect(component.weekdays().map(weekday => weekday.long)).toEqual([
-			'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'
+			'Montag',
+			'Dienstag',
+			'Mittwoch',
+			'Donnerstag',
+			'Freitag',
+			'Samstag',
+			'Sonntag'
 		]);
 		expect(component.blanks()).toHaveLength(2);
 

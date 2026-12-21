@@ -256,7 +256,7 @@ export class Board {
 	private collectHints(): Array<StoneGroup> {
 		const hash: { [index: string]: Array<Stone> } = {};
 		for (const stone of this.free()) {
-			const gn = stone.groupNr.toString();
+			const gn = String(stone.groupNr);
 			hash[gn] ||= [];
 			hash[gn].push(stone);
 		}

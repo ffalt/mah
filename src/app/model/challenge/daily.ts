@@ -5,7 +5,7 @@ export const DAILY_LAYOUT_ID_PREFIX = 'daily-';
 const GENERATED_WEEKDAY = 0;
 
 function pad(value: number): string {
-	return value < 10 ? `0${value}` : value.toString();
+	return value < 10 ? `0${value}` : String(value);
 }
 
 export function dailyKey(date: Date): string {

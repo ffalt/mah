@@ -247,9 +247,15 @@ export class Solver {
 
 	private init(): void {
 		const result = (new SolveInit(
-			this.tileList, this.lo, this.qts,
-			this.maxHeight, this.maxWidth, this.maxDepth, this.maxGroups,
-			this.nTilesCount)).initSolve();
+			this.tileList,
+			this.lo,
+			this.qts,
+			this.maxHeight,
+			this.maxWidth,
+			this.maxDepth,
+			this.maxGroups,
+			this.nTilesCount
+		)).initSolve();
 		this.tileGroups = result.tileGroups;
 		this.qtsIndex = result.qtsIndex;
 		this.nGroups = result.nGroups;

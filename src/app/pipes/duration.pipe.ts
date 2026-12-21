@@ -1,7 +1,7 @@
 import { Pipe, type PipeTransform } from '@angular/core';
 
 function pad(num: number): string {
-	return (num < 10 ? '0' : '') + num.toString();
+	return (num < 10 ? '0' : '') + String(num);
 }
 
 @Pipe({

@@ -53,8 +53,8 @@ describe('DropZoneDirective', () => {
 				const event = makeEvent();
 				directive.onDragOver(event);
 
-				expect((event.stopPropagation as Mock)).toHaveBeenCalled();
-				expect((event.preventDefault as Mock)).toHaveBeenCalled();
+				expect(event.stopPropagation as Mock).toHaveBeenCalled();
+				expect(event.preventDefault as Mock).toHaveBeenCalled();
 				expect(directive.active).toBe(true);
 				expect(emitCount).toBe(1);
 			});
@@ -85,8 +85,8 @@ describe('DropZoneDirective', () => {
 				const event = makeEvent();
 				directive.onBodyDragOver(event);
 
-				expect((event.preventDefault as Mock)).toHaveBeenCalled();
-				expect((event.stopPropagation as Mock)).toHaveBeenCalled();
+				expect(event.preventDefault as Mock).toHaveBeenCalled();
+				expect(event.stopPropagation as Mock).toHaveBeenCalled();
 			});
 		});
 
@@ -95,7 +95,7 @@ describe('DropZoneDirective', () => {
 				const event = makeEvent();
 				directive.onBodyDrop(event);
 
-				expect((event.preventDefault as Mock)).toHaveBeenCalled();
+				expect(event.preventDefault as Mock).toHaveBeenCalled();
 			});
 		});
 
@@ -106,7 +106,7 @@ describe('DropZoneDirective', () => {
 
 				directive.onDrop(event);
 
-				expect((event.preventDefault as Mock)).toHaveBeenCalled();
+				expect(event.preventDefault as Mock).toHaveBeenCalled();
 				expect(directive.active).toBe(false);
 			});
 
@@ -206,15 +206,15 @@ describe('DropZoneDirective', () => {
 			const event = makeEvent();
 			directive.onBodyDragOver(event);
 
-			expect((event.preventDefault as Mock)).not.toHaveBeenCalled();
-			expect((event.stopPropagation as Mock)).not.toHaveBeenCalled();
+			expect(event.preventDefault as Mock).not.toHaveBeenCalled();
+			expect(event.stopPropagation as Mock).not.toHaveBeenCalled();
 		});
 
 		it('should not prevent default on onBodyDrop', () => {
 			const event = makeEvent();
 			directive.onBodyDrop(event);
 
-			expect((event.preventDefault as Mock)).not.toHaveBeenCalled();
+			expect(event.preventDefault as Mock).not.toHaveBeenCalled();
 		});
 	});
 });

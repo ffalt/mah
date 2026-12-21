@@ -20,7 +20,8 @@ declare module 'zzfx' {
 		sustainVolume?: number,
 		decay?: number,
 		tremolo?: number,
-		filter?: number): AudioBufferSourceNode;
+		filter?: number
+	): AudioBufferSourceNode;
 
 	export const ZZFX: {
 		volume: number;

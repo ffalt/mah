@@ -270,9 +270,12 @@ describe('Mapping', () => {
 			const mapping: Mapping = [[1, 4, 6], [0, 2, 8], [3, 10, 2]];
 
 			expect(mappingExtents(mapping)).toEqual({
-				minZ: 0, maxZ: 3,
-				minX: 2, maxX: 10,
-				minY: 2, maxY: 8
+				minZ: 0,
+				maxZ: 3,
+				minX: 2,
+				maxX: 10,
+				minY: 2,
+				maxY: 8
 			});
 		});
 
@@ -280,17 +283,23 @@ describe('Mapping', () => {
 		// straight into the editor's dimension readout as "xInfinity … x-Infinity"
 		it('should report zeroed extents for an empty mapping', () => {
 			expect(mappingExtents([])).toEqual({
-				minZ: 0, maxZ: 0,
-				minX: 0, maxX: 0,
-				minY: 0, maxY: 0
+				minZ: 0,
+				maxZ: 0,
+				minX: 0,
+				maxX: 0,
+				minY: 0,
+				maxY: 0
 			});
 		});
 
 		it('should report a single place as its own extents', () => {
 			expect(mappingExtents([[2, 5, 7]])).toEqual({
-				minZ: 2, maxZ: 2,
-				minX: 5, maxX: 5,
-				minY: 7, maxY: 7
+				minZ: 2,
+				maxZ: 2,
+				minX: 5,
+				maxX: 5,
+				minY: 7,
+				maxY: 7
 			});
 		});
 	});

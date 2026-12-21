@@ -30,8 +30,12 @@ export function sortMapping(mapping: Mapping): Mapping {
 }
 
 export async function convertMatrix(
-	matrixCount: number, rowCount: number, cellCount: number,
-	name: string, kyodai: string): Promise<ImportLayout> {
+	matrixCount: number,
+	rowCount: number,
+	cellCount: number,
+	name: string,
+	kyodai: string
+): Promise<ImportLayout> {
 	const matrixLength: number = rowCount * cellCount;
 	const totalLength: number = matrixLength * matrixCount;
 	if (kyodai.length !== totalLength) {

@@ -88,7 +88,7 @@ describe('LayoutMatrixComponent', () => {
 			component.onClickStone(event, draw);
 			expect(emitted).toHaveLength(1);
 			expect(emitted[0]).toBe(stone);
-			expect((event.stopPropagation as Mock)).toHaveBeenCalled();
+			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 
 		it('should emit undefined when no draw is provided', () => {
@@ -124,7 +124,7 @@ describe('LayoutMatrixComponent', () => {
 			component.onClickDraw(event, draw);
 			expect(emitted).toHaveLength(1);
 			expect(emitted[0]).toBe(draw);
-			expect((event.stopPropagation as Mock)).toHaveBeenCalled();
+			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 	});
 

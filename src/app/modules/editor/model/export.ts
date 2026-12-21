@@ -85,7 +85,7 @@ function createKyodai6Mapping(mapping: Mapping): string {
 	for (let z = 0; z < levels; z++) {
 		for (let y = 0; y < height; y++) {
 			for (let x = 0; x < width; x++) {
-				result.push(matrix.get(z, x, y).toString());
+				result.push(String(matrix.get(z, x, y)));
 			}
 		}
 	}

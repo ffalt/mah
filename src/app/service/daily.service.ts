@@ -237,8 +237,7 @@ export class DailyService {
 		const bestScores = totals.bestScores.map(best =>
 			(challenge && best.challenge === challenge && score > 0 && score > (best.score ?? 0)) ?
 				{ challenge, score, dayKey, won: entry.won } :
-				best
-		);
+				best);
 		this.totalsCache = {
 			played: totals.played + (previous ? 0 : 1),
 			won: totals.won + ((entry.won && !previous?.won) ? 1 : 0),

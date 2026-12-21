@@ -248,7 +248,11 @@ export default ts.config(
 				"error",
 				{
 					"assertFunctionNames": [
-						"expect", "expectNoBlankTiles", "expectWinnable", "expectNoBlankTiles", "assertValidLayout"
+						"expect",
+						"expectNoBlankTiles",
+						"expectWinnable",
+						"expectNoBlankTiles",
+						"assertValidLayout"
 					],
 					"additionalTestBlockFunctions": []
 				}

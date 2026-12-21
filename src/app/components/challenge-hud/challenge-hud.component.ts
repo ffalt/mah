@@ -7,7 +7,7 @@ const LOW_TIME = 30_000;
 const TIME_WARNINGS = [10_000, LOW_TIME];
 
 function pad(value: number): string {
-	return value < 10 ? `0${value}` : value.toString();
+	return value < 10 ? `0${value}` : String(value);
 }
 
 function clockLabel(ms: number): string {

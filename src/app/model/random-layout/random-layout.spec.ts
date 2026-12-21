@@ -42,9 +42,14 @@ function hasOverlap(mapping: Array<[number, number, number]>): Array<[[number, n
 			const [sx, sy] = key.split('|').map(Number);
 			// All 8 neighboring positions around (sx,sy) on the same z are blocked
 			const candidates: Array<[number, number]> = [
-				[sx - 1, sy - 1], [sx, sy - 1], [sx + 1, sy - 1],
-				[sx - 1, sy], /* center */ [sx + 1, sy],
-				[sx - 1, sy + 1], [sx, sy + 1], [sx + 1, sy + 1]
+				[sx - 1, sy - 1],
+				[sx, sy - 1],
+				[sx + 1, sy - 1],
+				[sx - 1, sy],
+				/* center */ [sx + 1, sy],
+				[sx - 1, sy + 1],
+				[sx, sy + 1],
+				[sx + 1, sy + 1]
 			];
 			for (const [nx, ny] of candidates) {
 				if (set.has(`${nx}|${ny}`)) {

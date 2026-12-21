@@ -59,10 +59,26 @@ interface EditLevel {
 	selector: 'app-editor-layout-component',
 	templateUrl: './layout.component.html',
 	styleUrls: ['./layout.component.scss'],
-	imports: [CommonModule, LayoutMatrixComponent, LayoutPreviewComponent, ExportComponent, TranslatePipe, DialogComponent,
-		IconLayerAddAboveComponent, IconLayerAddBelowComponent, IconUpComponent, IconDownComponent, IconDuplicateComponent,
-		IconClearComponent, IconDeleteComponent, IconLeftComponent, IconRightComponent,
-		IconExecuteComponent, IconMirrorHorizontalComponent, IconMirrorVerticalComponent]
+	imports: [
+		CommonModule,
+		DialogComponent,
+		ExportComponent,
+		LayoutMatrixComponent,
+		LayoutPreviewComponent,
+		TranslatePipe,
+		IconClearComponent,
+		IconDeleteComponent,
+		IconDownComponent,
+		IconDuplicateComponent,
+		IconExecuteComponent,
+		IconLayerAddAboveComponent,
+		IconLayerAddBelowComponent,
+		IconLeftComponent,
+		IconMirrorHorizontalComponent,
+		IconMirrorVerticalComponent,
+		IconRightComponent,
+		IconUpComponent
+	]
 })
 export class LayoutComponent implements OnInit, OnChanges, OnDestroy {
 	readonly layout = model.required<EditLayout>();
@@ -368,13 +384,12 @@ export class LayoutComponent implements OnInit, OnChanges, OnDestroy {
 			return;
 		}
 		this.solveStats.set({ fail: 0, won: 0 });
-		this.solveWorker.set(this.worker.solve(this.layout().mapping, 1000,
-			progress => {
-				this.solveStats.set({ won: progress[0], fail: progress[1] });
-			}, result => {
-				this.solveStats.set({ won: result[0], fail: result[1] });
-				this.solveWorker.set(undefined);
-			}));
+		this.solveWorker.set(this.worker.solve(this.layout().mapping, 1000, progress => {
+			this.solveStats.set({ won: progress[0], fail: progress[1] });
+		}, result => {
+			this.solveStats.set({ won: result[0], fail: result[1] });
+			this.solveWorker.set(undefined);
+		}));
 	}
 
 	moveAxis(axis: 1 | 2, delta: number, maxBound: number): void {

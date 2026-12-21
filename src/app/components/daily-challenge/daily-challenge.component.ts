@@ -99,8 +99,16 @@ function formatDate(lang: string, date: Date, options: Intl.DateTimeFormatOption
 	templateUrl: './daily-challenge.component.html',
 	styleUrls: ['./daily-challenge.component.scss'],
 	imports: [
-		TranslatePipe, DurationPipe, IconFlameComponent, IconTrophyComponent, IconLeftComponent, IconRightComponent, IconOkComponent,
-		IconInfoComponent, IconCloseComponent, TilePreviewComponent
+		TranslatePipe,
+		DurationPipe,
+		IconFlameComponent,
+		IconTrophyComponent,
+		IconLeftComponent,
+		IconRightComponent,
+		IconOkComponent,
+		IconInfoComponent,
+		IconCloseComponent,
+		TilePreviewComponent
 	]
 })
 export class DailyChallengeComponent implements OnInit {
@@ -126,7 +134,12 @@ export class DailyChallengeComponent implements OnInit {
 		const mark = CHALLENGE_MARKS[id];
 		const info = challengeInfo(id);
 		return {
-			id, name: challengeName(id), info, timeLimit: announcedTimeLimit(info, this.tileCount()), mark, markLabel: mark ? MARK_LABELS[mark] : undefined
+			id,
+			name: challengeName(id),
+			info,
+			timeLimit: announcedTimeLimit(info, this.tileCount()),
+			mark,
+			markLabel: mark ? MARK_LABELS[mark] : undefined
 		};
 	});
 
@@ -267,7 +280,7 @@ export class DailyChallengeComponent implements OnInit {
 
 	onPopupKeydown(event: KeyboardEvent): void {
 		event.stopPropagation();
-		trapFocus((event.currentTarget as HTMLElement | null), event);
+		trapFocus(event.currentTarget as HTMLElement | null, event);
 	}
 
 	closeChallengeInfo(): void {

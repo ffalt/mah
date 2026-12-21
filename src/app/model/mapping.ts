@@ -44,9 +44,7 @@ export function isValidCompactMapping(map: unknown): map is CompactMapping {
 export function expandMapping(map: CompactMapping): Mapping {
 	return map.flatMap(([z, rows]) =>
 		rows.flatMap(([y, cells]) =>
-			expandCells(z, y, cells)
-		)
-	);
+			expandCells(z, y, cells)));
 }
 
 function expandCells(z: number, y: number, cells: CompactMappingX): Array<Place> {
@@ -57,8 +55,7 @@ function expandCells(z: number, y: number, cells: CompactMappingX): Array<Place>
 
 	// Handle array of cells
 	return cells.flatMap(cell =>
-		Array.isArray(cell) ? expandRepeatedCells(z, y, cell[0], cell[1]) : [[z, cell, y]]
-	);
+		Array.isArray(cell) ? expandRepeatedCells(z, y, cell[0], cell[1]) : [[z, cell, y]]);
 }
 
 function expandRepeatedCells(z: number, y: number, startX: number, count: number): Array<Place> {
@@ -108,7 +105,7 @@ export function hasPlaceCollisions(mapping: Mapping): boolean {
 }
 
 export function mappingToID(mapping: Mapping): string {
-	return hashString(JSON.stringify(mapping)).toString();
+	return String(hashString(JSON.stringify(mapping)));
 }
 
 export function mappingBounds(mapping: Mapping, minLevel: number, minX: number, minY: number): { x: number; y: number; z: number } {
@@ -132,9 +129,12 @@ export interface MappingExtents {
 
 export function mappingExtents(mapping: Mapping): MappingExtents {
 	const extents: MappingExtents = {
-		minX: 0, maxX: 0,
-		minY: 0, maxY: 0,
-		minZ: 0, maxZ: 0
+		minX: 0,
+		maxX: 0,
+		minY: 0,
+		maxY: 0,
+		minZ: 0,
+		maxZ: 0
 	};
 	if (mapping.length === 0) {
 		return extents;

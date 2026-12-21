@@ -10,7 +10,14 @@ import { CHALLENGE_CODES, type CHALLENGE_ID } from '../../model/challenge/consts
 import { ZenControlsComponent } from './zen-controls.component';
 
 const toolbarDefaultRect: DOMRect = {
-	x: 20, y: 30, left: 20, top: 30, right: 220, bottom: 90, width: 200, height: 60,
+	x: 20,
+	y: 30,
+	left: 20,
+	top: 30,
+	right: 220,
+	bottom: 90,
+	width: 200,
+	height: 60,
 	toJSON: () => ({})
 };
 
