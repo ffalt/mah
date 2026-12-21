@@ -1,6 +1,6 @@
 FROM nginx:alpine
 
-ARG MAH_VERSION=2.1.2
+ARG MAH_VERSION=2.1.3
 
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
