@@ -2,12 +2,6 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## [2.1.3](https://github.com/ffalt/mah/compare/v2.1.2...v2.1.3) (2026-12-21)
-
-### Bug Fixes
-
-* **svg:** use a gradient instead of blur ([66c1afc](https://github.com/ffalt/mah/commit/66c1afcc4b85e492fbfecffeaad7818ea6c0c3eb))
-
 ## [2.1.2](https://github.com/ffalt/mah/compare/v2.1.1...v2.1.2) (2026-11-19)
 
 ### Bug Fixes
