@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file, @typescript-eslint/promise-function-async */
+/* eslint-disable max-classes-per-file, @typescript-eslint/promise-function-async, unicorn/no-this-outside-of-class */
 
 import { vi } from 'vitest';
 
@@ -23,6 +23,15 @@ if (!window.HTMLElement.prototype.scrollTo) {
 if (!window.Element.prototype.scrollTo) {
 	window.Element.prototype.scrollTo = vi.fn();
 }
+
+// jsdom knows the dialog element, but cannot open it as a modal
+window.HTMLDialogElement.prototype.showModal = function showModal(): void {
+	this.open = true;
+};
+window.HTMLDialogElement.prototype.close = function close(): void {
+	this.open = false;
+	this.dispatchEvent(new Event('close'));
+};
 
 Object.defineProperty(document.body.style, 'transform', {
 	value: () => ({
@@ -52,6 +61,12 @@ const localStorageMock = (() => {
 			value: (sKey: string) => {
 				delete localStorage[sKey];
 			},
+			writable: false,
+			configurable: false,
+			enumerable: false
+		},
+		key: {
+			value: (index: number) => Object.keys(localStorage)[index] ?? null,
 			writable: false,
 			configurable: false,
 			enumerable: false

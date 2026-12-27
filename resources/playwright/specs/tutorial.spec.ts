@@ -3,7 +3,7 @@ import {
 	ORIENTATIONS,
 	ensureOrientation,
 	loadLanguagesFromI18n,
-	openHelpDialog,
+	openAppDialog,
 	setLanguage,
 	startGame,
 	startFirstLayout,
@@ -23,8 +23,8 @@ test.describe('tutorial', () => {
 				await ensureOrientation(page, orientation);
 				await setLanguage(page, lang);
 
-				const overlayHelp = await openHelpDialog(page);
-				await overlayHelp.locator('button.tutorial-link').click();
+				const overlayApp = await openAppDialog(page);
+				await overlayApp.locator('button.tutorial-link').click();
 
 				const overlay = page.locator('.overlay.overlay-tutorial');
 				await overlay.waitFor({ state: 'visible', timeout: 2000 });

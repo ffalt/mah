@@ -1,8 +1,9 @@
-import { Component, type OnChanges, type SimpleChanges, type WritableSignal, computed, inject, input, output, signal, viewChild, type ElementRef, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, type OnChanges, type SimpleChanges, type WritableSignal, computed, inject, input, output, signal, viewChild, type ElementRef, type OnInit } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Layout, SafeUrlSVG } from '../../model/types';
 import { LocalstorageService } from '../../service/localstorage.service';
 import { LayoutService } from '../../service/layout.service';
+import { confirmAction } from '../../model/confirm';
 import { DeferLoadScrollHostDirective } from '../../directives/defer-load/defer-load-scroll-host.directive';
 import { generateSeededRandomMapping } from '../../model/random-layout/random-layout';
 import { RANDOM_LAYOUT_ID_PREFIX, type RandomSymmetry } from '../../model/random-layout/consts';
@@ -104,6 +105,7 @@ export class LayoutListComponent implements OnInit, OnChanges {
 	private readonly storage = inject(LocalstorageService);
 	protected readonly translate = inject(TranslateService);
 	private readonly layoutService = inject(LayoutService);
+	private readonly changeDetector = inject(ChangeDetectorRef);
 
 	ngOnInit(): void {
 		this.randomMirrorX.set(this.storage.getLastMirrorX() ?? 'random');
@@ -422,19 +424,21 @@ export class LayoutListComponent implements OnInit, OnChanges {
 		group.expanded.update(expanded => !expanded);
 	}
 
-	clearBestTime(layout: LayoutItem): void {
-		if (!confirm(this.translate.instant('BEST_TIME_CLEAR_SURE'))) {
+	async clearBestTime(layout: LayoutItem): Promise<void> {
+		if (!await confirmAction(this.translate.instant('BEST_TIME_CLEAR_SURE'))) {
 			return;
 		}
 		this.storage.clearScore(layout.layout.id);
 		layout.bestTime = undefined;
 		layout.playCount = undefined;
+		this.changeDetector.markForCheck();
 	}
 
-	removeCustom(layout: LayoutItem): void {
-		if (!confirm(this.translate.instant('CUSTOM_LAYOUT_DELETE_SURE'))) {
+	async removeCustom(layout: LayoutItem): Promise<void> {
+		if (!await confirmAction(this.translate.instant('CUSTOM_LAYOUT_DELETE_SURE'))) {
 			return;
 		}
 		this.layoutService.removeCustomLayout([layout.layout.id]);
+		this.changeDetector.markForCheck();
 	}
 }

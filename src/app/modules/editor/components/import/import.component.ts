@@ -58,8 +58,8 @@ export class ImportComponent {
 				this.logs.update(logs => [...logs, { key: 'EDITOR_IMPORT_INVALID', params: { file: file.name }, isError: true }]);
 			}
 		}
-		if (imported.length > 0) {
-			this.layoutService.storeCustomLayouts(imported);
+		if (imported.length > 0 && !this.layoutService.storeCustomLayouts(imported).stored) {
+			this.logs.update(logs => [...logs.filter(entry => entry.isError), { key: 'DATA_FAILED', isError: true }]);
 		}
 	}
 

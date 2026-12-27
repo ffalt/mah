@@ -1,11 +1,13 @@
 import { Component, computed, inject, output, signal, type OnInit, type Type } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { confirmAction } from '../../model/confirm';
 import { clickExternalHref } from '../../model/external-links';
 import { DurationPipe } from '../../pipes/duration.pipe';
 import { AppService } from '../../service/app.service';
 import { LayoutService } from '../../service/layout.service';
 import { LocalstorageService } from '../../service/localstorage.service';
+import { BackupComponent } from '../backup/backup.component';
 import { IconTilesinfoComponent } from '../icons/icon-tilesinfo.component';
 import { IconSettingsComponent } from '../icons/icon-settings.component';
 import { IconZenComponent } from '../icons/icon-zen.component';
@@ -17,6 +19,13 @@ import { IconShuffleComponent } from '../icons/icon-shuffle.component';
 import { IconUndoComponent } from '../icons/icon-undo.component';
 import { IconCalendarComponent } from '../icons/icon-calendar.component';
 import { environment } from '../../../environments/environment';
+
+const APP_DIALOG_TABS = [
+	{ id: 'about', name: 'ABOUT' },
+	{ id: 'shortcuts', name: 'SHORTCUTS' },
+	{ id: 'stats', name: 'STATS' },
+	{ id: 'data', name: 'DATA' }
+];
 
 interface StatEntry {
 	name: string;
@@ -33,12 +42,12 @@ interface Stat {
 }
 
 @Component({
-	selector: 'app-help',
-	templateUrl: './help.component.html',
-	styleUrls: ['./help.component.scss'],
-	imports: [TranslatePipe, DurationPipe, NgComponentOutlet]
+	selector: 'app-dialog-content',
+	templateUrl: './app-dialog-content.component.html',
+	styleUrls: ['./app-dialog-content.component.scss'],
+	imports: [TranslatePipe, DurationPipe, NgComponentOutlet, BackupComponent]
 })
-export class HelpComponent implements OnInit {
+export class AppDialogContentComponent implements OnInit {
 	readonly showTutorial = output();
 	readonly stats = signal<Stat>({
 		items: [],
@@ -46,7 +55,9 @@ export class HelpComponent implements OnInit {
 		loseCount: 0
 	});
 
-	private readonly app = inject(AppService);
+	readonly app = inject(AppService);
+	readonly tabs = APP_DIALOG_TABS;
+	readonly selectedTab = signal<string>(this.app.getCachedValue('appDialog.selectedTab') as string | undefined ?? APP_DIALOG_TABS[0].id);
 	private readonly layoutService = inject(LayoutService);
 	private readonly storage = inject(LocalstorageService);
 	private readonly translate = inject(TranslateService);
@@ -66,6 +77,11 @@ export class HelpComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.stats.set(this.buildStats());
+	}
+
+	setSelectedTab(tab: string): void {
+		this.selectedTab.set(tab);
+		this.app.cacheValue('appDialog.selectedTab', tab);
 	}
 
 	private buildStats(): Stat {
@@ -100,8 +116,8 @@ export class HelpComponent implements OnInit {
 		}
 	}
 
-	clearTimesClick(): void {
-		if (!confirm(this.translate.instant('BEST_TIMES_CLEAR_SURE'))) {
+	async clearTimesClick(): Promise<void> {
+		if (!await confirmAction(this.translate.instant('BEST_TIMES_CLEAR_SURE'))) {
 			return;
 		}
 		this.clearTimes();

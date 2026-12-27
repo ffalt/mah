@@ -57,7 +57,7 @@ describe('GameComponent', () => {
 
 	it('should handle key events', () => {
 		// Spy on methods that should be called
-		const helpSpy = vi.spyOn(component.help(), 'toggle');
+		const appDialogSpy = vi.spyOn(component.appDialog(), 'toggle');
 		const infoSpy = vi.spyOn(component.info(), 'toggle');
 		const settingsSpy = vi.spyOn(component.settings(), 'toggle');
 		const hintSpy = vi.spyOn(component.game, 'hint');
@@ -70,7 +70,7 @@ describe('GameComponent', () => {
 
 		// Test different key handlers
 		component.handleKeyDownEventKey('h');
-		expect(helpSpy).toHaveBeenCalled();
+		expect(appDialogSpy).toHaveBeenCalled();
 
 		component.handleKeyDownEventKey('i');
 		expect(infoSpy).toHaveBeenCalled();
@@ -141,19 +141,19 @@ describe('GameComponent', () => {
 
 	it('should handle dialog exit with Escape key', () => {
 		// Spy on dialog toggle methods
-		const helpDialog = component.help();
-		const helpSpy = vi.spyOn(helpDialog, 'toggle');
+		const appDialog = component.appDialog();
+		const appDialogSpy = vi.spyOn(appDialog, 'toggle');
 
 		// Initialize the visible model to true
-		helpDialog.visible.set(true);
+		appDialog.visible.set(true);
 
-		// Test Escape key with help dialog open
+		// Test Escape key with the app dialog open
 		const result = component.handleKeyDownDialogExit();
 		expect(result).toBe(true);
-		expect(helpSpy).toHaveBeenCalled();
+		expect(appDialogSpy).toHaveBeenCalled();
 
 		// Reset and test with no dialogs open and no game message
-		helpDialog.visible.set(false);
+		appDialog.visible.set(false);
 		component.game.message.set(undefined);
 		const noDialogResult = component.handleKeyDownDialogExit();
 		expect(noDialogResult).toBe(false);
@@ -607,7 +607,7 @@ describe('GameComponent', () => {
 
 	it('should not open another dialog on top of an open one', () => {
 		const settingsSpy = vi.spyOn(component.settings(), 'toggle');
-		component.help().visible.set(true);
+		component.appDialog().visible.set(true);
 
 		component.handleKeyDownEvent(new KeyboardEvent('keydown', { key: 's' }));
 
@@ -615,12 +615,12 @@ describe('GameComponent', () => {
 	});
 
 	it('should still close a dialog with the key that opened it', () => {
-		const helpSpy = vi.spyOn(component.help(), 'toggle');
-		component.help().visible.set(true);
+		const appDialogSpy = vi.spyOn(component.appDialog(), 'toggle');
+		component.appDialog().visible.set(true);
 
 		component.handleKeyDownEvent(new KeyboardEvent('keydown', { key: 'h' }));
 
-		expect(helpSpy).toHaveBeenCalled();
+		expect(appDialogSpy).toHaveBeenCalled();
 	});
 
 	it('should report an open dialog', () => {

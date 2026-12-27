@@ -9,7 +9,7 @@ import { type BUILD_MODE_ID, MODE_SOLVABLE } from '../../model/builder';
 import type { GAME_MODE_ID } from '../../model/consts';
 import { environment } from '../../../environments/environment';
 import { DialogComponent } from '../dialog/dialog.component';
-import { HelpComponent } from '../help/help.component';
+import { AppDialogContentComponent } from '../app-dialog-content/app-dialog-content.component';
 import { TilesInfoComponent } from '../tiles-info/tiles-info.component';
 import { SettingsComponent } from '../settings/settings.component';
 import { ChooseLayoutComponent } from '../choose-layout/choose-layout.component';
@@ -95,7 +95,7 @@ function callFullscreenMethod(
 		GameStartComponent,
 		TranslatePipe,
 
-		HelpComponent,
+		AppDialogContentComponent,
 		TilesInfoComponent,
 		SettingsComponent,
 		ChooseLayoutComponent,
@@ -108,7 +108,7 @@ function callFullscreenMethod(
 export class GameComponent {
 	readonly info = viewChild.required<DialogComponent>('info');
 	readonly settings = viewChild.required<DialogComponent>('settings');
-	readonly help = viewChild.required<DialogComponent>('help');
+	readonly appDialog = viewChild.required<DialogComponent>('appDialog');
 	readonly newgame = viewChild.required<DialogComponent>('newgame');
 	readonly tutorial = viewChild.required<DialogComponent>('tutorial');
 	readonly app = inject(AppService);
@@ -240,7 +240,7 @@ export class GameComponent {
 	handleKeyDownEventKey(key: string): boolean {
 		switch (key) {
 			case 'h': {
-				this.help().toggle();
+				this.appDialog().toggle();
 				break;
 			}
 			case 'i': {
@@ -306,9 +306,9 @@ export class GameComponent {
 			this.completeTutorial();
 			return true;
 		}
-		const help = this.help();
-		if (help.visible()) {
-			help.toggle();
+		const appDialog = this.appDialog();
+		if (appDialog.visible()) {
+			appDialog.toggle();
 			return true;
 		}
 		const newgame = this.newgame();
@@ -340,7 +340,7 @@ export class GameComponent {
 	}
 
 	isDialogVisible(): boolean {
-		return [this.tutorial(), this.help(), this.newgame(), this.info(), this.settings()].some(dialog => dialog.visible());
+		return [this.tutorial(), this.appDialog(), this.newgame(), this.info(), this.settings()].some(dialog => dialog.visible());
 	}
 
 	handleKeyDownEvent(event: KeyboardEvent): void {
@@ -392,7 +392,7 @@ export class GameComponent {
 	}
 
 	private isDialogCloseKey(key: string): boolean {
-		const dialog = { h: this.help(), i: this.info(), s: this.settings() }[key];
+		const dialog = { h: this.appDialog(), i: this.info(), s: this.settings() }[key];
 		return !!dialog?.visible();
 	}
 

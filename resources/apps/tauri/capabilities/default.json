@@ -7,6 +7,11 @@
   ],
   "permissions": [
     "core:default",
-    "opener:default"
+    "opener:default",
+    "clipboard-manager:allow-read-text",
+    "clipboard-manager:allow-write-text",
+    "dialog:allow-message",
+    "dialog:allow-save",
+    "fs:allow-write-text-file"
   ]
 }

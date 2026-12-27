@@ -1,5 +1,6 @@
-import { Component, type OnChanges, type OnDestroy, type SimpleChanges, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, type OnChanges, type OnDestroy, type SimpleChanges, inject, input, output, signal } from '@angular/core';
 import type { Layout } from '../../../../model/types';
+import { confirmAction } from '../../../../model/confirm';
 import { LayoutService } from '../../../../service/layout.service';
 import { WorkerService } from '../../../../service/worker.service';
 import { LayoutPreviewComponent } from '../../../../components/layout-preview/layout-preview.component';
@@ -25,6 +26,7 @@ export class ManagerComponent implements OnChanges, OnDestroy {
 	readonly layoutService = inject(LayoutService);
 	readonly workerService = inject(WorkerService);
 	readonly translate = inject(TranslateService);
+	private readonly changeDetector = inject(ChangeDetectorRef);
 
 	constructor() {
 		this.update();
@@ -73,22 +75,24 @@ export class ManagerComponent implements OnChanges, OnDestroy {
 		this.sortBy(this.sortColumn());
 	}
 
-	removeCustomLayout(event: MouseEvent, layout: Layout): void {
+	async removeCustomLayout(event: MouseEvent, layout: Layout): Promise<void> {
 		event.stopPropagation();
-		if (!confirm(this.translate.instant('CUSTOM_LAYOUT_DELETE_SURE'))) {
+		if (!await confirmAction(this.translate.instant('CUSTOM_LAYOUT_DELETE_SURE'))) {
 			return;
 		}
 		this.layoutService.removeCustomLayout([layout.id]);
 		this.update();
+		this.changeDetector.markForCheck();
 	}
 
-	removeCustomLayouts(event: MouseEvent): void {
+	async removeCustomLayouts(event: MouseEvent): Promise<void> {
 		event.stopPropagation();
-		if (!confirm(this.translate.instant('EDITOR_CUSTOM_LAYOUT_DELETE_ALL_SURE'))) {
+		if (!await confirmAction(this.translate.instant('EDITOR_CUSTOM_LAYOUT_DELETE_ALL_SURE'))) {
 			return;
 		}
 		this.layoutService.removeAllCustomLayouts();
 		this.update();
+		this.changeDetector.markForCheck();
 	}
 
 	sortBy(column: number) {

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { ExportComponent } from './export.component';
 import { LayoutService } from '../../../../service/layout.service';
-import * as exportModel from '../../model/export';
+import * as downloadModel from '../../../../model/download';
 import type { EditLayout } from '../../model/edit-layout';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 
@@ -18,8 +18,7 @@ const editLayout: EditLayout = {
 const mockLayoutService = {
 	layouts: { items: [] },
 	getPreview: vi.fn(),
-	storeCustomLayouts: vi.fn(() => 1),
-	removeCustomLayout: vi.fn()
+	storeCustomLayouts: vi.fn(() => ({ added: ['id'], stored: true }))
 };
 
 describe('ExportComponent', () => {
@@ -91,19 +90,44 @@ describe('ExportComponent', () => {
 	});
 
 	describe('download()', () => {
-		it('calls downloadLayout and emits savedEvent', () => {
+		it('calls saveTextFile and emits savedEvent', async () => {
 			init();
-			const downloadSpy = vi.spyOn(exportModel, 'downloadLayout').mockImplementation(() => undefined);
+			const downloadSpy = vi.spyOn(downloadModel, 'saveTextFile').mockResolvedValue(true);
 			const savedEvents: Array<boolean> = [];
 			component.savedEvent.subscribe((isCalled: boolean) => {
 				savedEvents.push(isCalled);
 			});
 
-			component.download();
+			await component.download();
 
 			expect(downloadSpy).toHaveBeenCalledWith(component.filename(), component.result(), component.format().type);
 			expect(savedEvents).toHaveLength(1);
 			expect(savedEvents[0]).toBe(true);
+		});
+
+		it('does not emit savedEvent when the save dialog was cancelled', async () => {
+			init();
+			vi.spyOn(downloadModel, 'saveTextFile').mockResolvedValue(false);
+			const saved = vi.fn();
+			component.savedEvent.subscribe(saved);
+
+			await component.download();
+
+			expect(saved).not.toHaveBeenCalled();
+		});
+
+		it('reports a failed export and does not emit savedEvent', async () => {
+			init();
+			vi.spyOn(downloadModel, 'saveTextFile').mockRejectedValue(new Error('disk full'));
+			const alertSpy = vi.spyOn(window, 'alert').mockReturnValue(undefined);
+			const saved = vi.fn();
+			component.savedEvent.subscribe(saved);
+
+			await component.download();
+
+			expect(alertSpy).toHaveBeenCalledWith('DATA_FAILED');
+			expect(saved).not.toHaveBeenCalled();
+			alertSpy.mockRestore();
 		});
 	});
 
@@ -118,7 +142,7 @@ describe('ExportComponent', () => {
 
 			component.saveAsCopy();
 
-			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()]);
+			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()], { replaced: [] });
 			expect(layout.originalId).toBe(component.exportLayout()?.id);
 			expect(savedEvents).toHaveLength(1);
 			expect(savedEvents[0]).toBe(true);
@@ -153,7 +177,7 @@ describe('ExportComponent', () => {
 			alertSpy.mockClear();
 			layoutService.storeCustomLayouts.mockClear();
 			vi.spyOn(translateService, 'instant').mockReturnValue('already saved');
-			layoutService.storeCustomLayouts.mockReturnValueOnce(0);
+			layoutService.storeCustomLayouts.mockReturnValueOnce({ added: [], stored: true });
 			const savedEvents: Array<boolean> = [];
 			component.savedEvent.subscribe((isCalled: boolean) => {
 				savedEvents.push(isCalled);
@@ -161,7 +185,7 @@ describe('ExportComponent', () => {
 
 			component.saveAsCopy();
 
-			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()]);
+			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()], { replaced: [] });
 			expect(alertSpy).toHaveBeenCalledWith('already saved');
 			expect(savedEvents).toHaveLength(0);
 			expect(layout.originalId).toBeUndefined();
@@ -169,31 +193,48 @@ describe('ExportComponent', () => {
 	});
 
 	describe('save()', () => {
-		it('calls removeCustomLayout and saveAsCopy when not a built-in layout', () => {
+		it('replaces the saved layout when not a built-in layout', () => {
 			mockLayoutService.layouts = { items: [{ id: 'other-id', custom: false } as unknown as never] };
 			const layout = { ...editLayout };
 			init(layout);
-			const saveAsCopySpy = vi.spyOn(component, 'saveAsCopy');
 
 			component.save();
 
-			expect(layoutService.removeCustomLayout).toHaveBeenCalled();
-			expect(saveAsCopySpy).toHaveBeenCalled();
+			const id = component.exportLayout()?.id;
+			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()], { replaced: [id] });
 		});
 
-		it('removes originalId as well if present', () => {
+		it('replaces originalId as well if present', () => {
 			mockLayoutService.layouts = { items: [] };
 			const layout: EditLayout = { ...editLayout, originalId: 'original-id' };
 			init(layout);
 
 			component.save();
 
-			const call = (layoutService.removeCustomLayout).mock.calls[0][0] as Array<string>;
-			expect(call).toContain('original-id');
+			const id = component.exportLayout()?.id;
+			expect(layoutService.storeCustomLayouts).toHaveBeenCalledWith([component.exportLayout()], { replaced: [id, 'original-id'] });
+		});
+
+		it('shows alert and reports no success when the layout could not be stored', () => {
+			mockLayoutService.layouts = { items: [] };
+			const layout: EditLayout = { ...editLayout, originalId: 'original-id' };
+			init(layout);
+			const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+			vi.spyOn(translateService, 'instant').mockImplementation(key => key as string);
+			layoutService.storeCustomLayouts.mockReturnValueOnce({ added: ['id'], stored: false });
+			const saved = vi.fn();
+			component.savedEvent.subscribe(saved);
+
+			component.save();
+
+			expect(alertSpy).toHaveBeenCalledWith('DATA_FAILED');
+			expect(saved).not.toHaveBeenCalled();
+			expect(layout.originalId).toBe('original-id');
 		});
 
 		it('shows alert and returns when layout id matches a built-in item', () => {
 			init();
+			layoutService.storeCustomLayouts.mockClear();
 			const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 			vi.spyOn(translateService, 'instant').mockReturnValue('built-in exists');
 			const exportId = component.exportLayout()!.id;
@@ -204,7 +245,7 @@ describe('ExportComponent', () => {
 			component.save();
 
 			expect(alertSpy).toHaveBeenCalledWith('built-in exists');
-			expect(layoutService.removeCustomLayout).not.toHaveBeenCalled();
+			expect(layoutService.storeCustomLayouts).not.toHaveBeenCalled();
 		});
 	});
 });

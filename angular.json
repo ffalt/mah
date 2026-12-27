@@ -26,6 +26,9 @@
             "browser": "src/main.ts",
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
+            "allowedCommonJsDependencies": [
+              "lz-string"
+            ],
             "assets": [
               "src/favicon.ico",
               "src/assets"

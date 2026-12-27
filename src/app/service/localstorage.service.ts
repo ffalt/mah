@@ -1,5 +1,6 @@
 import { Service, signal } from '@angular/core';
 import type { DailyMetaStore, DailyMonthStore, GameStateStore, LayoutScoreStore, LoadLayout, SettingsStore, StorageProvider } from '../model/types';
+import { type BackupEntries, isBackupKey } from '../model/backup';
 import { log } from '../model/log';
 
 @Service()
@@ -117,8 +118,8 @@ export class LocalstorageService implements StorageProvider {
 		this.set<GameStateStore>('state', store);
 	}
 
-	storeCustomLayouts(layouts?: Array<LoadLayout>): void {
-		this.set<Array<LoadLayout>>('boards', layouts);
+	storeCustomLayouts(layouts?: Array<LoadLayout>): boolean {
+		return this.set<Array<LoadLayout>>('boards', layouts);
 	}
 
 	getDailyMonth(monthKey: string): DailyMonthStore | undefined {
@@ -160,6 +161,54 @@ export class LocalstorageService implements StorageProvider {
 
 	storeDailyMeta(store?: DailyMetaStore): void {
 		this.set<DailyMetaStore>('daily.meta', store);
+	}
+
+	exportEntries(): BackupEntries {
+		const storage = this.storage();
+		return storage ? this.readBackupEntries(storage) : {};
+	}
+
+	// all or nothing: when the new entries do not fit, the previous ones are put back
+	replaceEntries(entries: BackupEntries): boolean {
+		const storage = this.storage();
+		if (!storage) {
+			return false;
+		}
+		const previous = this.readBackupEntries(storage);
+		try {
+			this.writeBackupEntries(storage, entries);
+			return true;
+		} catch (error) {
+			log.warn('Failed to replace localStorage entries:', error);
+			this.writeBackupEntries(storage, previous);
+			return false;
+		}
+	}
+
+	private readBackupEntries(storage: Storage): BackupEntries {
+		const entries: BackupEntries = {};
+		for (let index = 0; index < storage.length; index++) {
+			const fullKey = storage.key(index);
+			if (!fullKey?.startsWith(this.prefix)) {
+				continue;
+			}
+			const key = fullKey.slice(this.prefix.length);
+			const value = storage.getItem(fullKey);
+			if (value !== null && isBackupKey(key)) {
+				entries[key] = value;
+			}
+		}
+		return entries;
+	}
+
+	private writeBackupEntries(storage: Storage, entries: BackupEntries): void {
+		const outdated = Object.keys(this.readBackupEntries(storage));
+		for (const key of outdated) {
+			storage.removeItem(`${this.prefix}${key}`);
+		}
+		for (const [key, value] of Object.entries(entries)) {
+			storage.setItem(`${this.prefix}${key}`, value);
+		}
 	}
 
 	// reading the global can throw when storage access is denied, so it is never touched outside this guard
@@ -207,10 +256,10 @@ export class LocalstorageService implements StorageProvider {
 		}
 	}
 
-	private set<T>(key: string, data?: T): void {
+	private set<T>(key: string, data?: T): boolean {
 		const storage = this.storage();
 		if (!storage) {
-			return;
+			return false;
 		}
 		const fullKey = `${this.prefix}${key}`;
 		try {
@@ -219,6 +268,7 @@ export class LocalstorageService implements StorageProvider {
 			} else {
 				storage.setItem(fullKey, JSON.stringify(data));
 			}
+			return true;
 		} catch (error) {
 			// Distinguish between quota errors and other errors
 			if (error instanceof Error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
@@ -226,6 +276,7 @@ export class LocalstorageService implements StorageProvider {
 			} else {
 				log.warn('Failed to write localStorage item:', fullKey, error);
 			}
+			return false;
 		}
 	}
 

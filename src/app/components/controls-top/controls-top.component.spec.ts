@@ -64,7 +64,7 @@ describe('ControlsTopComponent', () => {
 		const undoSpy = vi.fn();
 		const hintSpy = vi.fn();
 		const newGameSpy = vi.fn();
-		component.helpEvent.subscribe(helpSpy);
+		component.appDialogEvent.subscribe(helpSpy);
 		component.shuffleEvent.subscribe(shuffleSpy);
 		component.undoEvent.subscribe(undoSpy);
 		component.hintEvent.subscribe(hintSpy);

@@ -44,7 +44,7 @@ describe('LayoutListComponent', () => {
 		expect(component.groups().at(-1)?.isRandom).toBe(true);
 	});
 
-	it('removes a custom layout through the service and rebuilds from the input binding', () => {
+	it('removes a custom layout through the service and rebuilds from the input binding', async () => {
 		const layoutService = TestBed.inject(LayoutService);
 		const removeSpy = vi.spyOn(layoutService, 'removeCustomLayout').mockImplementation(() => undefined);
 		vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -52,7 +52,7 @@ describe('LayoutListComponent', () => {
 		fixture.detectChanges();
 
 		const buildSpy = vi.spyOn(component, 'buildGroups');
-		component.removeCustom(component.groups()[0].layouts[0]);
+		await component.removeCustom(component.groups()[0].layouts[0]);
 
 		expect(removeSpy).toHaveBeenCalledWith(['A']);
 		// rebuilding here would run against the stale input, so it must wait for the new array
@@ -64,14 +64,14 @@ describe('LayoutListComponent', () => {
 		expect(component.groups()[0].layouts.map(item => item.layout.id)).toEqual(['B']);
 	});
 
-	it('keeps the layout when the delete confirmation is declined', () => {
+	it('keeps the layout when the delete confirmation is declined', async () => {
 		const layoutService = TestBed.inject(LayoutService);
 		const removeSpy = vi.spyOn(layoutService, 'removeCustomLayout').mockImplementation(() => undefined);
 		vi.spyOn(window, 'confirm').mockReturnValue(false);
 		fixture.componentRef.setInput('layouts', [makeLayout('A', 'Cat1')]);
 		fixture.detectChanges();
 
-		component.removeCustom(component.groups()[0].layouts[0]);
+		await component.removeCustom(component.groups()[0].layouts[0]);
 
 		expect(removeSpy).not.toHaveBeenCalled();
 	});

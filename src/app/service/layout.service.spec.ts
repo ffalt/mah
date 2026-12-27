@@ -35,7 +35,7 @@ describe('LayoutService', () => {
 
 		mockLocalstorageService = {
 			getCustomLayouts: vi.fn(),
-			storeCustomLayouts: vi.fn(),
+			storeCustomLayouts: vi.fn().mockReturnValue(true),
 			getSettings: vi.fn(),
 			storeSettings: vi.fn(),
 			getState: vi.fn(),
@@ -384,7 +384,53 @@ describe('LayoutService', () => {
 		});
 	});
 
+	describe('importCustomLayouts', () => {
+		const custom = (id: string): LoadLayout => ({ id, name: id, map: [[0, [[0, 0]]]] });
+
+		it('should add only layouts that are neither built-in, stored nor listed twice', () => {
+			service.layouts.items = [service.expandLayout(custom('built-in')), service.expandLayout(custom('stored'), true)];
+			mockLocalstorageService.getCustomLayouts.mockReturnValue([custom('stored')]);
+
+			const result = service.importCustomLayouts([custom('built-in'), custom('stored'), custom('new'), custom('new')]);
+
+			expect(result).toEqual({ ids: ['built-in', 'stored', 'new', 'new'], added: ['new'], stored: true });
+			expect(service.layouts.items.map(layout => layout.id)).toEqual(['built-in', 'stored', 'new']);
+		});
+	});
+
 	describe('storeCustomLayouts', () => {
+		describe('when the storage is full', () => {
+			const layout = (id: string): LoadLayout => ({ id, name: id, map: [[0, [[0, 0]]]] });
+
+			beforeEach(() => {
+				service.layouts.items = [service.expandLayout(layout('old'), true)];
+				mockLocalstorageService.getCustomLayouts.mockReturnValue([layout('old')]);
+				mockLocalstorageService.storeCustomLayouts.mockReturnValue(false);
+			});
+
+			it('should keep the layout that was to be replaced', () => {
+				expect(service.storeCustomLayouts([layout('new')], { replaced: ['old'] }).stored).toBe(false);
+				expect(mockLocalstorageService.storeCustomLayouts).toHaveBeenCalledTimes(1);
+				expect(service.layouts.items.map(item => item.id)).toEqual(['old']);
+			});
+
+			it('should keep layouts opened from a link playable for the session', () => {
+				expect(service.importCustomLayouts([layout('new')], true).stored).toBe(false);
+				expect(service.layouts.items.map(item => item.id)).toEqual(['old', 'new']);
+			});
+		});
+
+		it('should replace a stored layout in one write', () => {
+			const layout = (id: string): LoadLayout => ({ id, name: id, map: [[0, [[0, 0]]]] });
+			service.layouts.items = [service.expandLayout(layout('old'), true)];
+			mockLocalstorageService.getCustomLayouts.mockReturnValue([layout('old')]);
+
+			service.storeCustomLayouts([layout('new')], { replaced: ['old'] });
+
+			expect(mockLocalstorageService.storeCustomLayouts.mock.calls).toEqual([[[layout('new')]]]);
+			expect(service.layouts.items.map(item => item.id)).toEqual(['new']);
+		});
+
 		it('should store custom layouts and update layouts', () => {
 			// Arrange
 			service.layouts = { items: [{ id: 'server1', name: 'Server 1', category: 'Category 1', mapping: [] }] };
@@ -406,10 +452,10 @@ describe('LayoutService', () => {
 			vi.spyOn(service, 'expandLayout').mockReturnValue(expandedLayout);
 
 			// Act
-			const count = service.storeCustomLayouts(newCustomLayouts);
+			const { added } = service.storeCustomLayouts(newCustomLayouts);
 
 			// Assert
-			expect(count).toBe(1);
+			expect(added).toHaveLength(1);
 			expect(mockLocalstorageService.storeCustomLayouts).toHaveBeenCalledWith(newCustomLayouts);
 			expect(service.layouts.items).toHaveLength(2);
 			expect(service.layouts.items[1]).toBe(expandedLayout);
@@ -423,9 +469,9 @@ describe('LayoutService', () => {
 			const stored: Array<LoadLayout> = [{ id: 'dup', name: 'Dup', map: [[0, [[0, 0]]]] }];
 			mockLocalstorageService.getCustomLayouts.mockReturnValue(stored);
 
-			const count = service.storeCustomLayouts([{ id: 'dup', name: 'Dup', map: [[0, [[0, 0]]]] }]);
+			const { added } = service.storeCustomLayouts([{ id: 'dup', name: 'Dup', map: [[0, [[0, 0]]]] }]);
 
-			expect(count).toBe(0);
+			expect(added).toHaveLength(0);
 			expect(mockLocalstorageService.storeCustomLayouts).not.toHaveBeenCalled();
 			expect(service.layouts.items).toHaveLength(0);
 		});
@@ -436,9 +482,9 @@ describe('LayoutService', () => {
 				{ id: 'broken', name: 'Broken', map: ['junk'] as unknown as CompactMapping }
 			]);
 
-			const count = service.storeCustomLayouts([{ id: 'fresh', name: 'Fresh', map: [[0, [[0, 0]]]] }]);
+			const { added } = service.storeCustomLayouts([{ id: 'fresh', name: 'Fresh', map: [[0, [[0, 0]]]] }]);
 
-			expect(count).toBe(1);
+			expect(added).toHaveLength(1);
 			expect(service.layouts.items.map(layout => layout.id)).toEqual(['fresh']);
 		});
 
@@ -446,13 +492,13 @@ describe('LayoutService', () => {
 			service.layouts = { items: [] };
 			mockLocalstorageService.getCustomLayouts.mockReturnValue([]);
 
-			const count = service.storeCustomLayouts([
+			const { added } = service.storeCustomLayouts([
 				{ id: 'twin', name: 'One', map: [[0, [[0, 0]]]] },
 				{ id: 'twin', name: 'Two', map: [[0, [[0, 0]]]] },
 				{ id: 'other', name: 'Other', map: [[0, [[2, 0]]]] }
 			]);
 
-			expect(count).toBe(2);
+			expect(added).toHaveLength(2);
 			const written = mockLocalstorageService.storeCustomLayouts.mock.calls[0][0] as Array<LoadLayout>;
 			expect(written.map(layout => layout.id)).toEqual(['twin', 'other']);
 			expect(service.layouts.items).toHaveLength(2);

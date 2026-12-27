@@ -1,4 +1,5 @@
 import type { Layout, LoadLayout, MahFormat, Mapping } from '../../../model/types';
+import { saveTextFile } from '../../../model/download';
 import { expandMapping, mappingBounds, mappingToID } from '../../../model/mapping';
 import { Matrix } from './matrix';
 import { compactMapping } from './import';
@@ -98,23 +99,6 @@ export function generateExportKyodai(layout: Layout): string {
 	return `Kyodai 6.0\n${layout.name}${by}${cat}\n${createKyodai6Mapping(layout.mapping)}\n`;
 }
 
-export function downloadMahLayouts(layouts: Array<Layout>): void {
-	downloadLayout('mah-layouts.mah', generateExportMahLayouts(layouts), 'text/json');
-}
-
-export function downloadLayout(filename: string, content: string, type: string): void {
-	const blob = new Blob([content], { type });
-	const url = window.URL.createObjectURL(blob);
-	const a = document.createElement('a');
-	a.href = url;
-	a.download = filename;
-	// some browsers only act on a programmatic click for an anchor that is part of the document
-	a.style.display = 'none';
-	document.body.append(a);
-	a.click();
-	a.remove();
-	// the browser reads the blob after the click returns, so drop the url a tick later
-	setTimeout(() => {
-		window.URL.revokeObjectURL(url);
-	}, 0);
+export async function downloadMahLayouts(layouts: Array<Layout>): Promise<boolean> {
+	return saveTextFile('mah-layouts.mah', generateExportMahLayouts(layouts), 'text/json');
 }

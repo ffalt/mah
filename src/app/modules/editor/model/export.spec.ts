@@ -1,7 +1,6 @@
 import type { Layout, Mapping } from '../../../model/types';
 import {
 	centerMappingBounds,
-	downloadLayout,
 	downloadMahLayouts,
 	generateExportKmahjongg,
 	generateExportKyodai
@@ -198,77 +197,6 @@ describe('generateExportKyodai', () => {
 	});
 });
 
-describe('downloadLayout', () => {
-	let mockClick: Mock;
-	let objectURLSpy: Mock;
-	let revokeURLSpy: Mock;
-	let elementSpy: MockInstance;
-	let anchor: HTMLAnchorElement;
-
-	beforeEach(() => {
-		vi.useFakeTimers();
-		mockClick = vi.fn();
-		// a real element so the append/remove the download does are exercised
-		anchor = document.createElement('a');
-		anchor.click = mockClick;
-		elementSpy = vi.spyOn(document, 'createElement').mockReturnValue(anchor);
-		objectURLSpy = vi.fn().mockReturnValue('blob:url');
-		revokeURLSpy = vi.fn();
-		(window.URL as unknown as Record<string, unknown>).createObjectURL = objectURLSpy;
-		(window.URL as unknown as Record<string, unknown>).revokeObjectURL = revokeURLSpy;
-	});
-
-	afterEach(() => {
-		elementSpy.mockRestore();
-		vi.useRealTimers();
-	});
-
-	it('should set href from createObjectURL', () => {
-		downloadLayout('file.mah', 'content', 'text/json');
-
-		expect(anchor.href).toBe('blob:url');
-	});
-
-	it('should set the download attribute to the filename', () => {
-		downloadLayout('my-file.mah', 'content', 'text/json');
-
-		expect(anchor.download).toBe('my-file.mah');
-	});
-
-	it('should call click on the anchor element', () => {
-		downloadLayout('file.mah', 'content', 'text/json');
-
-		expect(mockClick).toHaveBeenCalled();
-	});
-
-	it('should call createObjectURL with a Blob', () => {
-		downloadLayout('file.mah', 'data', 'text/plain');
-
-		expect(objectURLSpy).toHaveBeenCalledWith(expect.any(Blob));
-	});
-
-	it('should click the anchor while it is part of the document', () => {
-		mockClick.mockImplementation(() => {
-			expect(anchor.isConnected).toBe(true);
-		});
-
-		downloadLayout('file.mah', 'content', 'text/json');
-
-		expect(mockClick).toHaveBeenCalled();
-		expect(anchor.isConnected).toBe(false);
-	});
-
-	it('should revoke the object url once the click is done', () => {
-		downloadLayout('file.mah', 'content', 'text/json');
-
-		expect(revokeURLSpy).not.toHaveBeenCalled();
-
-		vi.runAllTimers();
-
-		expect(revokeURLSpy).toHaveBeenCalledWith('blob:url');
-	});
-});
-
 describe('downloadMahLayouts', () => {
 	let mockClick: Mock;
 	let elementSpy: MockInstance;
@@ -287,14 +215,14 @@ describe('downloadMahLayouts', () => {
 		elementSpy.mockRestore();
 	});
 
-	it('should trigger a download with filename mah-layouts.mah', () => {
-		downloadMahLayouts([makeLayout()]);
+	it('should trigger a download with filename mah-layouts.mah', async () => {
+		await downloadMahLayouts([makeLayout()]);
 
 		expect(anchor.download).toBe('mah-layouts.mah');
 	});
 
-	it('should call click', () => {
-		downloadMahLayouts([makeLayout()]);
+	it('should call click', async () => {
+		await downloadMahLayouts([makeLayout()]);
 
 		expect(mockClick).toHaveBeenCalled();
 	});

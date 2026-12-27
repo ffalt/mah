@@ -15,7 +15,7 @@ import { IconRestartComponent } from '../icons/icon-restart.component';
 	imports: [TranslatePipe, IconLogoComponent, IconPauseComponent, IconShuffleComponent, IconUndoComponent, IconHintComponent, IconRestartComponent]
 })
 export class ControlsTopComponent {
-	readonly helpEvent = output<void>();
+	readonly appDialogEvent = output<void>();
 	readonly shuffleEvent = output<void>();
 	readonly undoEvent = output<void>();
 	readonly hintEvent = output<void>();

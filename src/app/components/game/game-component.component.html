@@ -9,9 +9,9 @@
 	}
 </app-dialog>
 
-<app-dialog #help (clickEvent)="toggleDialogState($event)" className="overlay-help overlay-size-large" [title]="title">
-	@if (help.visible()) {
-		<app-help (showTutorial)="help.toggle(); showTutorial()"/>
+<app-dialog #appDialog (clickEvent)="toggleDialogState($event)" className="overlay-app overlay-size-medium" [title]="title">
+	@if (appDialog.visible()) {
+		<app-dialog-content (showTutorial)="appDialog.toggle(); showTutorial()"/>
 	}
 </app-dialog>
 
@@ -60,7 +60,7 @@
 @if (!zenMode()) {
 	<app-controls-top
 		class="controls controls-top"
-		(helpEvent)="help.toggle()"
+		(appDialogEvent)="appDialog.toggle()"
 		(shuffleEvent)="onShuffle()"
 		(undoEvent)="onUndo()"
 		(hintEvent)="onHint()"

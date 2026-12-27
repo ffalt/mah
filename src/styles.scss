@@ -64,6 +64,7 @@ html {
 	--input-background-color-hover: #fff;
 	--input-border-color: #8f8f8f;
 	--text-fail-color: #cc919f;
+	--text-error-color: #a3263f;
 	--text-disabled-color: #8d8d8d;
 	--text-highlight-color: #35a302;
 	--close-color: #7c7c7c;
@@ -104,6 +105,7 @@ html.native {
 	html {
 		--dialog-headline-color: #47b00a;
 		--text-highlight-color: #8ec271;
+		--text-error-color: #cc919f;
 		--dialog-background-color: #1b1b1b;
 		--dialog-border-color: #2f444d;
 		--dialog-background-color-hover: #272727;
@@ -773,7 +775,7 @@ p {
 
 	&.overlay-info,
 	&.overlay-settings,
-	&.overlay-help {
+	&.overlay-app {
 		z-index: 10010;
 	}
 

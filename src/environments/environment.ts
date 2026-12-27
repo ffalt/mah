@@ -15,5 +15,8 @@ export const environment = {
 	modules: [],
 	logging: true,
 	openExternal: undefined,
-	onWindowBlur: undefined
+	onWindowBlur: undefined,
+	saveFile: undefined as ((filename: string, content: string) => Promise<boolean>) | undefined,
+	readText: undefined as (() => Promise<string>) | undefined,
+	writeText: undefined as ((text: string) => Promise<void>) | undefined
 };

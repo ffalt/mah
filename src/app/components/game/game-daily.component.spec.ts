@@ -241,7 +241,7 @@ describe('GameComponent daily challenge flow', () => {
 	it('pauses a timed challenge when a dialog opens, and conceals the board with it', () => {
 		component.startDailyChallenge(entryFor(CHALLENGE_CODES.CHALLENGE_SPARKSTONE));
 		detectChanges();
-		component.help().toggle();
+		component.appDialog().toggle();
 		detectChanges();
 		expect(component.anyDialogVisible()).toBe(true);
 		expect(app.game.isPaused()).toBe(true);
@@ -260,7 +260,7 @@ describe('GameComponent daily challenge flow', () => {
 	it('still pauses an untimed challenge when a dialog opens, but leaves the board readable', () => {
 		component.startDailyChallenge(entryFor(CHALLENGE_CODES.CHALLENGE_MIDAS_MATCH));
 		detectChanges();
-		component.help().toggle();
+		component.appDialog().toggle();
 		detectChanges();
 		expect(app.game.isPaused()).toBe(true);
 		// nothing to cheat at without a countdown, so the faces stay
@@ -270,7 +270,7 @@ describe('GameComponent daily challenge flow', () => {
 	it('cannot lose a timed challenge while a dialog holds the clock', () => {
 		component.startDailyChallenge(entryFor(CHALLENGE_CODES.CHALLENGE_THIRTY_IN_THREE));
 		detectChanges();
-		component.help().toggle();
+		component.appDialog().toggle();
 		detectChanges();
 		app.game.clock.elapsed.set((challengeInfo(CHALLENGE_CODES.CHALLENGE_THIRTY_IN_THREE).timeLimit ?? 0) + 1);
 		// the clock callback a paused game ignores - the run must not end behind a dialog the player cannot see past
@@ -298,9 +298,9 @@ describe('GameComponent daily challenge flow', () => {
 	it('reveals the board again when the dialog closes and the countdown resumes', () => {
 		component.startDailyChallenge(entryFor(CHALLENGE_CODES.CHALLENGE_SPARKSTONE));
 		detectChanges();
-		component.help().toggle();
+		component.appDialog().toggle();
 		detectChanges();
-		component.help().toggle();
+		component.appDialog().toggle();
 		detectChanges();
 		expect(app.game.isRunning()).toBe(true);
 		expect(component.concealed()).toBe(false);

@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { captureDialogScreenshots, captureHelpScreenshots, captureInfoScreenshots, captureSettingsScreenshots, ORIENTATIONS, startFirstLayout, startGame } from './common';
+import { captureDialogScreenshots, captureAppDialogScreenshots, captureInfoScreenshots, captureSettingsScreenshots, ORIENTATIONS, startFirstLayout, startGame } from './common';
 
 test.describe('dialogs', () => {
 	test.beforeEach(async ({ page, baseURL }) => {
@@ -11,7 +11,7 @@ test.describe('dialogs', () => {
 			const overlay = page.locator('.overlay.overlay-newgame');
 			await captureDialogScreenshots(page, overlay, 'game', '.groups');
 			await startFirstLayout(page);
-			await captureHelpScreenshots(page);
+			await captureAppDialogScreenshots(page);
 			await captureInfoScreenshots(page);
 			await captureSettingsScreenshots(page);
 		});

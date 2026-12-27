@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
 import {
 	ORIENTATIONS,
-	captureHelpScreenshots,
+	captureAppDialogScreenshots,
 	captureInfoScreenshots,
 	captureSettingsScreenshots,
 	ensureOrientation,
@@ -29,7 +29,7 @@ test.describe('languages', () => {
 				await ensureOrientation(page, orientation);
 				await startFirstLayout(page);
 				await setLanguage(page, lang);
-				await captureHelpScreenshots(page);
+				await captureAppDialogScreenshots(page);
 				await captureInfoScreenshots(page);
 				await captureSettingsScreenshots(page);
 				await screenshot(page, 'layout');

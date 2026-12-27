@@ -1,7 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { AppService } from '../../service/app.service';
-import { HelpComponent } from './help.component';
+import { AppDialogContentComponent } from './app-dialog-content.component';
 import { By } from '@angular/platform-browser';
 import { LayoutService } from '../../service/layout.service';
 import { LocalstorageService } from '../../service/localstorage.service';
@@ -10,20 +10,20 @@ import { environment } from '../../../environments/environment';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-describe('HelpComponent', () => {
-	let component: HelpComponent;
-	let fixture: ComponentFixture<HelpComponent>;
+describe('AppDialogContentComponent', () => {
+	let component: AppDialogContentComponent;
+	let fixture: ComponentFixture<AppDialogContentComponent>;
 	let translateService: TranslateService;
 
 	beforeEach(async () =>
 		TestBed.configureTestingModule({
-			imports: [HelpComponent],
+			imports: [AppDialogContentComponent],
 			providers: [provideTranslateService(), AppService]
 		})
 			.compileComponents());
 
 	beforeEach(() => {
-		fixture = TestBed.createComponent(HelpComponent);
+		fixture = TestBed.createComponent(AppDialogContentComponent);
 		component = fixture.componentInstance;
 		translateService = TestBed.inject(TranslateService);
 		fixture.detectChanges();
@@ -56,7 +56,7 @@ describe('HelpComponent', () => {
 	});
 
 	it('should render the how to play section', () => {
-		const howToPlaySection = fixture.debugElement.query(By.css('.help'));
+		const howToPlaySection = fixture.debugElement.query(By.css('.how'));
 		expect(howToPlaySection).toBeTruthy();
 
 		const heading = howToPlaySection.query(By.css('legend'));
@@ -162,7 +162,7 @@ describe('HelpComponent', () => {
 		fixture.detectChanges();
 
 		// Check that translations are applied to headings
-		const howToPlayHeading = fixture.debugElement.query(By.css('.help legend')).nativeElement;
+		const howToPlayHeading = fixture.debugElement.query(By.css('.how legend')).nativeElement;
 		const licenseHeading = fixture.debugElement.query(By.css('.license legend')).nativeElement;
 		const shortcutsHeading = fixture.debugElement.query(By.css('.keyboard legend')).nativeElement;
 
@@ -178,6 +178,38 @@ describe('HelpComponent', () => {
 
 		expect(nameElement.textContent).toBe('Hint');
 		expect(functionElement.textContent).toBe('Show a hint');
+	});
+
+	describe('Tabs', () => {
+		const selectedPanels = (): Array<string> => fixture.debugElement.queryAll(By.css('.tabs-input'))
+			.filter(input => (input.nativeElement as HTMLInputElement).checked)
+			.map(input => (input.nativeElement as HTMLInputElement).id);
+
+		it('should have a panel and a label for every tab', () => {
+			for (const tab of component.tabs) {
+				expect(fixture.debugElement.query(By.css(`#panel-${tab.id} fieldset`))).toBeTruthy();
+				expect(fixture.debugElement.query(By.css(`label[for="tab-${tab.id}"]`))).toBeTruthy();
+			}
+		});
+
+		it('should show the license below the how to play section', () => {
+			const sections = fixture.debugElement.queryAll(By.css('#panel-about fieldset'));
+
+			expect(sections.map(section => (section.nativeElement as HTMLElement).className)).toEqual(['how', 'license']);
+		});
+
+		it('should start with the about tab', () => {
+			expect(selectedPanels()).toEqual(['tab-about']);
+		});
+
+		it('should reopen with the last selected tab', () => {
+			(fixture.debugElement.query(By.css('#tab-stats')).nativeElement as HTMLInputElement).click();
+
+			fixture = TestBed.createComponent(AppDialogContentComponent);
+			fixture.detectChanges();
+
+			expect(selectedPanels()).toEqual(['tab-stats']);
+		});
 	});
 
 	describe('Clear times functionality', () => {
@@ -218,11 +250,11 @@ describe('HelpComponent', () => {
 			expect(clearTimesClickSpy).toHaveBeenCalled();
 		});
 
-		it('should call clearTimes when confirmed', () => {
+		it('should call clearTimes when confirmed', async () => {
 			vi.spyOn(window, 'confirm').mockReturnValue(true);
 			const clearTimesSpy = vi.spyOn(component, 'clearTimes').mockImplementation(() => undefined);
 
-			component.clearTimesClick();
+			await component.clearTimesClick();
 
 			expect(clearTimesSpy).toHaveBeenCalled();
 		});
@@ -242,11 +274,11 @@ describe('HelpComponent', () => {
 			expect(clearScoreSpy).toHaveBeenCalledWith('deleted-custom-layout');
 		});
 
-		it('should not call clearTimes when not confirmed', () => {
+		it('should not call clearTimes when not confirmed', async () => {
 			vi.spyOn(window, 'confirm').mockReturnValue(false);
 			const clearTimesSpy = vi.spyOn(component, 'clearTimes');
 
-			component.clearTimesClick();
+			await component.clearTimesClick();
 
 			expect(clearTimesSpy).not.toHaveBeenCalled();
 		});
@@ -259,7 +291,7 @@ describe('HelpComponent', () => {
 			vi.spyOn(window, 'confirm').mockReturnValue(true);
 			vi.spyOn(component, 'clearTimes').mockImplementation(() => undefined);
 
-			component.clearTimesClick();
+			await component.clearTimesClick();
 			await fixture.whenStable();
 			fixture.detectChanges();
 

@@ -6,7 +6,6 @@ import { environment } from '../environments/environment';
 import { AppService } from './service/app.service';
 import { LayoutService } from './service/layout.service';
 import { log } from './model/log';
-import type { LoadLayout } from './model/types';
 import { parseImportString } from './model/import';
 import { GameComponent } from './components/game/game-component.component';
 import { isFormControlTarget } from './model/dom-utilities';
@@ -150,29 +149,11 @@ export class AppComponent implements OnInit {
 
 	private async checkImport(base64jsonString: string | null): Promise<Array<string>> {
 		const layouts = parseImportString(base64jsonString);
-		const result: Array<string> = [];
-		const imported: Array<LoadLayout> = [];
-		for (const custom of layouts) {
-			try {
-				const layout = this.layoutService.expandLayout(custom, true);
-				result.push(layout.id);
-				if (
-					this.layoutService.layouts.items.every(l => l.id !== layout.id) &&
-					imported.every(l => l.id !== layout.id)
-				) {
-					imported.push(LayoutService.layout2loadLayout(layout, custom.map));
-				}
-			} catch (error) {
-				log.warn('Failed to import custom layout:', error);
-			}
-		}
-		if (imported.length > 0) {
-			this.layoutService.storeCustomLayouts(imported);
-		}
-		if (layouts.length > 0 && result.length === 0) {
+		const { ids } = this.layoutService.importCustomLayouts(layouts, true);
+		if (layouts.length > 0 && ids.length === 0) {
 			log.warn('Import completed but no valid layouts were imported');
 		}
-		return result;
+		return ids;
 	}
 
 	private registerWindowListeners(): void {

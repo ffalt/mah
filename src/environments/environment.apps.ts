@@ -1,4 +1,7 @@
 import { env } from './env';
+import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { save } from '@tauri-apps/plugin-dialog';
+import { writeTextFile } from '@tauri-apps/plugin-fs';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
@@ -13,8 +16,20 @@ export const environment = {
 	modules: [],
 	logging: false,
 	openExternal: openExternal,
-	onWindowBlur: onWindowBlur
+	onWindowBlur: onWindowBlur,
+	saveFile: saveFile,
+	readText: readText,
+	writeText: async (text: string): Promise<void> => writeText(text)
 };
+
+export async function saveFile(filename: string, content: string): Promise<boolean> {
+	const path = await save({ defaultPath: filename });
+	if (!path) {
+		return false;
+	}
+	await writeTextFile(path, content);
+	return true;
+}
 
 export function openExternal(url: string): void {
 	openUrl(url)

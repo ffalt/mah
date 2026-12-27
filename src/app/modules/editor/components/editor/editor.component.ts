@@ -5,6 +5,8 @@ import { LayoutComponent } from '../layout/layout.component';
 import { downloadMahLayouts } from '../../model/export';
 import type { EditLayout } from '../../model/edit-layout';
 import type { Layout } from '../../../../model/types';
+import { confirmAction } from '../../../../model/confirm';
+import { log } from '../../../../model/log';
 import { isFormControlTarget } from '../../../../model/dom-utilities';
 import { ImportComponent } from '../import/import.component';
 import { ManagerComponent } from '../manager/manager.component';
@@ -42,14 +44,14 @@ export class EditorComponent {
 		this.closeEvent.emit();
 	}
 
-	close() {
+	async close(): Promise<void> {
 		if (this.mode() === 'manager') {
 			this.closeEvent.emit();
 			return;
 		}
 		const layoutComponent = this.layoutComponent();
 		const hasChanged = this.layout() && layoutComponent?.hasChanged;
-		if (hasChanged && !confirm(this.translate.instant('EDITOR_DISCARD_CHANGES_SURE'))) {
+		if (hasChanged && !await confirmAction(this.translate.instant('EDITOR_DISCARD_CHANGES_SURE'))) {
 			return;
 		}
 		this.layout.set(undefined);
@@ -68,8 +70,13 @@ export class EditorComponent {
 		});
 	}
 
-	exportLayouts() {
-		downloadMahLayouts(this.layoutService.layouts.items);
+	async exportLayouts(): Promise<void> {
+		try {
+			await downloadMahLayouts(this.layoutService.layouts.items);
+		} catch (error) {
+			log.error('exporting the layouts failed', error);
+			alert(this.translate.instant('DATA_FAILED'));
+		}
 	}
 
 	newLayout() {

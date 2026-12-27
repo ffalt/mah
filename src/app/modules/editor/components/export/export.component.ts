@@ -2,7 +2,9 @@ import { Component, type OnChanges, type OnInit, type SimpleChanges, inject, inp
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Layout, LoadLayout } from '../../../../model/types';
 import { LayoutService } from '../../../../service/layout.service';
-import { downloadLayout, generateExportKmahjongg, generateExportKyodai, generateExportLayout, generateExportMah } from '../../model/export';
+import { generateExportKmahjongg, generateExportKyodai, generateExportLayout, generateExportMah } from '../../model/export';
+import { saveTextFile } from '../../../../model/download';
+import { log } from '../../../../model/log';
 import type { EditLayout } from '../../model/edit-layout';
 import { LayoutPreviewComponent } from '../../../../components/layout-preview/layout-preview.component';
 
@@ -69,30 +71,22 @@ export class ExportComponent implements OnInit, OnChanges {
 
 	saveAsCopy(): void {
 		const exportLayout = this.exportLayout();
-		if (!exportLayout || this.blockedByBuiltIn(exportLayout.id)) {
-			return;
+		if (exportLayout) {
+			this.store(exportLayout, []);
 		}
-		if (this.layoutService.storeCustomLayouts([exportLayout]) === 0) {
-			alert(this.translate.instant('EDITOR_CUSTOM_EXISTS'));
-			return;
-		}
-		const layout = this.layout();
-		layout.originalId = exportLayout.id;
-		this.savedEvent.emit(true);
 	}
 
 	save(): void {
 		const exportLayout = this.exportLayout();
-		if (!exportLayout || this.blockedByBuiltIn(exportLayout.id)) {
+		if (!exportLayout) {
 			return;
 		}
-		const idsToRemove = [exportLayout.id];
-		const layout = this.layout();
-		if (layout.originalId) {
-			idsToRemove.push(layout.originalId);
+		const replaced = [exportLayout.id];
+		const originalId = this.layout().originalId;
+		if (originalId) {
+			replaced.push(originalId);
 		}
-		this.layoutService.removeCustomLayout(idsToRemove);
-		this.saveAsCopy();
+		this.store(exportLayout, replaced);
 	}
 
 	chooseFormat(ef: Format): void {
@@ -100,9 +94,15 @@ export class ExportComponent implements OnInit, OnChanges {
 		this.update();
 	}
 
-	download(): void {
-		downloadLayout(this.filename(), this.result(), this.format().type);
-		this.savedEvent.emit(true);
+	async download(): Promise<void> {
+		try {
+			if (await saveTextFile(this.filename(), this.result(), this.format().type)) {
+				this.savedEvent.emit(true);
+			}
+		} catch (error) {
+			log.error('exporting the layout failed', error);
+			alert(this.translate.instant('DATA_FAILED'));
+		}
 	}
 
 	updateFileName(): void {
@@ -135,6 +135,19 @@ export class ExportComponent implements OnInit, OnChanges {
 	update(): void {
 		this.updateFileName();
 		this.updatePreview();
+	}
+
+	private store(exportLayout: LoadLayout, replaced: Array<string>): void {
+		if (this.blockedByBuiltIn(exportLayout.id)) {
+			return;
+		}
+		const { added, stored } = this.layoutService.storeCustomLayouts([exportLayout], { replaced });
+		if (!stored || added.length === 0) {
+			alert(this.translate.instant(stored ? 'EDITOR_CUSTOM_EXISTS' : 'DATA_FAILED'));
+			return;
+		}
+		this.layout().originalId = exportLayout.id;
+		this.savedEvent.emit(true);
 	}
 
 	private blockedByBuiltIn(id: string): boolean {

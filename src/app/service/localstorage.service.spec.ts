@@ -742,3 +742,58 @@ describe('LocalstorageService with denied storage access', () => {
 		game.destroy();
 	});
 });
+
+describe('LocalstorageService backup entries', () => {
+	let service: LocalstorageService;
+
+	beforeEach(() => {
+		localStorage.clear();
+		service = TestBed.inject(LocalstorageService);
+		localStorage.setItem('mah.settings', '{"lang":"de"}');
+		localStorage.setItem('mah.score.old', '{"winCount":1}');
+		localStorage.setItem('mah.state', '{"layout":"running"}');
+		localStorage.setItem('foreign', 'untouched');
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+		localStorage.clear();
+	});
+
+	it('should export everything but the running game and foreign keys', () => {
+		expect(service.exportEntries()).toEqual({ 'settings': '{"lang":"de"}', 'score.old': '{"winCount":1}' });
+	});
+
+	it('should replace the entries and leave the running game and foreign keys alone', () => {
+		expect(service.replaceEntries({ 'score.new': '{"winCount":2}', 'last': 'new' })).toBe(true);
+
+		expect(service.exportEntries()).toEqual({ 'score.new': '{"winCount":2}', 'last': 'new' });
+		expect(localStorage.getItem('mah.state')).toBe('{"layout":"running"}');
+		expect(localStorage.getItem('foreign')).toBe('untouched');
+	});
+
+	it('should put the previous entries back when the new ones do not fit', () => {
+		const previous = service.exportEntries();
+		const items = new Map(Object.entries(previous).map(([key, value]) => [`mah.${key}`, value]));
+		const limited = {
+			get length() {
+				return items.size;
+			},
+			key: (index: number) => Array.from(items.keys())[index] ?? null,
+			getItem: (key: string) => items.get(key) ?? null,
+			removeItem: (key: string) => items.delete(key),
+			setItem: (key: string, value: string) => {
+				if (value.length > 50) {
+					throw new DOMException('full', 'QuotaExceededError');
+				}
+				items.set(key, value);
+			}
+		};
+		vi.stubGlobal('localStorage', limited);
+
+		expect(service.replaceEntries({ 'last': 'new', 'score.big': '1'.repeat(51) })).toBe(false);
+		expect(service.exportEntries()).toEqual(previous);
+
+		vi.unstubAllGlobals();
+	});
+});

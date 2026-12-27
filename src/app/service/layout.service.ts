@@ -8,6 +8,11 @@ import type { CompactMapping, Layout, Layouts, LoadLayout, Mapping, SafeUrlSVG }
 import { LocalstorageService } from './localstorage.service';
 import { log } from '../model/log';
 
+interface StoredLayouts {
+	added: Array<string>;
+	stored: boolean;
+}
+
 @Service()
 export class LayoutService {
 	static layout2loadLayout(layout: Layout, map: CompactMapping): LoadLayout {
@@ -87,8 +92,10 @@ export class LayoutService {
 		return this.storage.getCustomLayouts() || [];
 	}
 
-	storeCustomLayouts(list: Array<LoadLayout>): number {
-		const customLayouts = this.loadCustomLayouts();
+	// one single write, so a full storage leaves the replaced layouts untouched
+	storeCustomLayouts(list: Array<LoadLayout>, options: { replaced?: Array<string>; keepUnstored?: boolean } = {}): StoredLayouts {
+		const replaced = options.replaced ?? [];
+		const customLayouts = this.loadCustomLayouts().filter(l => !replaced.includes(l.id));
 		const known = new Set(this.expandLayouts(customLayouts, true).map(layout => layout.id));
 		const added: Array<LoadLayout> = [];
 		const expanded: Array<Layout> = [];
@@ -102,11 +109,34 @@ export class LayoutService {
 			expanded.push(expandedLayout);
 		}
 		if (added.length === 0) {
-			return 0;
+			return { added: [], stored: true };
 		}
-		this.storage.storeCustomLayouts([...customLayouts, ...added]);
-		this.layouts.items = [...this.layouts.items, ...expanded];
-		return added.length;
+		const stored = this.storage.storeCustomLayouts([...customLayouts, ...added]);
+		if (stored || options.keepUnstored) {
+			this.layouts.items = [...this.layouts.items.filter(l => !l.custom || !replaced.includes(l.id)), ...expanded];
+		}
+		return { added: expanded.map(layout => layout.id), stored };
+	}
+
+	// ids lists every readable layout, added only those that were not available before
+	importCustomLayouts(list: Array<LoadLayout>, keepUnstored = false): StoredLayouts & { ids: Array<string> } {
+		const ids: Array<string> = [];
+		const imported: Array<LoadLayout> = [];
+		for (const custom of list) {
+			try {
+				const layout = this.expandLayout(custom, true);
+				ids.push(layout.id);
+				if (
+					this.layouts.items.every(l => l.id !== layout.id) &&
+					imported.every(l => l.id !== layout.id)
+				) {
+					imported.push(LayoutService.layout2loadLayout(layout, custom.map));
+				}
+			} catch (error) {
+				log.warn('Failed to import custom layout:', error);
+			}
+		}
+		return { ids, ...this.storeCustomLayouts(imported, { keepUnstored }) };
 	}
 
 	generatePreview(mapping: Mapping): SafeUrlSVG {

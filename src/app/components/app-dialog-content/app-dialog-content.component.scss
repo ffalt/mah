@@ -1,42 +1,39 @@
 @use "../../style/mixins";
+@use "../../style/tabs";
 
 :host {
+	position: relative;
 	display: flex;
-	flex-direction: row;
+	flex-direction: column;
 	flex: 1;
 	overflow: hidden auto;
-	gap: 8px;
 
 	fieldset {
 		border: 1px solid var(--main-bg-color-lt);
 		border-radius: 8px;
 		padding: 8px 12px 12px;
 		margin: 0;
-		flex: 1;
 		min-width: 0;
 
 		legend {
+			display: none;
 			padding: 0 6px;
 			font-weight: bold;
 		}
 	}
 
-	.top {
-		flex: 1;
-		padding-right: 6px;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+	@include tabs.tabs(about, shortcuts, stats, data);
+
+	.panel {
+		justify-content: flex-start;
 	}
 
-	.other {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+	// two sections share this tab, so its label alone does not name them
+	#panel-about legend {
+		display: block;
 	}
 
-	.help {
+	.how {
 		p {
 			margin-bottom: 4px;
 		}
@@ -70,7 +67,6 @@
 	.stats {
 		display: flex;
 		flex-direction: column;
-		flex: 1 0 auto;
 
 		.stats-header {
 			display: flex;
@@ -169,7 +165,6 @@
 	.license {
 		display: flex;
 		flex-direction: column;
-		flex: 0 0 auto;
 
 		.license-list {
 			> div {
@@ -255,34 +250,9 @@
 		}
 	}
 
-	@include mixins.respond-to(large-down) {
-		flex-flow: column nowrap;
-
-		> div {
-			width: 100%;
-		}
-
-		.top {
-			display: flex;
-			flex-flow: column wrap;
-
-			> div {
-				flex: 1;
-			}
-		}
-	}
-
 	@include mixins.respond-to(medium-down) {
-		.top {
-			flex-flow: column nowrap;
-		}
-
 		.stats .stats-list table thead th {
 			white-space: normal;
-		}
-
-		.help, .license {
-			width: 100%;
 		}
 
 		.license {

@@ -1,0 +1,67 @@
+<p class="note">{{ 'DATA_NOTE' | translate }}</p>
+
+<fieldset class="file">
+	<legend>{{ 'DATA_FILE' | translate }}</legend>
+	<p>{{ 'DATA_FILE_HINT' | translate }}</p>
+	<div class="buttons">
+		<button type="button" class="export" [disabled]="!storage.persistent()" (click)="exportFile()">{{ 'DATA_EXPORT' | translate }}</button>
+		<button type="button" class="import" [disabled]="!storage.persistent()" (click)="backupInput.click()">{{ 'DATA_IMPORT' | translate }}</button>
+		<input #backupInput type="file" hidden [attr.accept]="backupFilter" (change)="importFile($event, 'file')" [attr.aria-label]="'DATA_IMPORT' | translate">
+	</div>
+	<ng-container [ngTemplateOutlet]="feedback" [ngTemplateOutletContext]="{ section: 'file' }"/>
+</fieldset>
+
+<fieldset class="clipboard">
+	<legend>{{ 'DATA_CLIPBOARD' | translate }}</legend>
+	<p>{{ 'DATA_CLIPBOARD_HINT' | translate }}</p>
+	<div class="buttons">
+		<button type="button" class="copy" [disabled]="!storage.persistent()" (click)="copy()">{{ 'DATA_COPY' | translate }}</button>
+		<button type="button" class="paste" [disabled]="!storage.persistent()" (click)="paste('clipboard')">{{ 'DATA_PASTE' | translate }}</button>
+	</div>
+	<ng-container [ngTemplateOutlet]="feedback" [ngTemplateOutletContext]="{ section: 'clipboard' }"/>
+</fieldset>
+
+<fieldset class="layouts">
+	<legend>{{ 'DATA_LAYOUTS' | translate }}</legend>
+	<p>{{ 'DATA_LAYOUTS_HINT' | translate }}</p>
+	<p><a class="external-link" (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://ffalt.github.io/mahseum/">Mahseum - Mahjong Solitaire Layout Museum</a></p>
+	<div class="buttons">
+		<button type="button" class="open-layouts" [disabled]="!storage.persistent()" (click)="layoutsInput.click()">{{ 'DATA_OPEN' | translate }}</button>
+		<button type="button" class="paste-layouts" [disabled]="!storage.persistent()" (click)="paste('layouts')">{{ 'DATA_PASTE' | translate }}</button>
+		<input #layoutsInput type="file" hidden [attr.accept]="layoutsFilter" (change)="importFile($event, 'layouts')" [attr.aria-label]="'DATA_OPEN' | translate">
+	</div>
+	<ng-container [ngTemplateOutlet]="feedback" [ngTemplateOutletContext]="{ section: 'layouts' }"/>
+</fieldset>
+
+<ng-template #feedback let-section="section">
+	@if (activeSection() === section) {
+		@if (manualCopy(); as text) {
+			<label class="manual">{{ 'DATA_COPY_MANUAL' | translate }}
+				<textarea #copyBox readonly rows="4" [value]="text"></textarea>
+			</label>
+		}
+		@if (manualPaste()) {
+			<label class="manual">{{ 'DATA_PASTE_MANUAL' | translate }}
+				<textarea #pasteBox rows="4" spellcheck="false"></textarea>
+			</label>
+			<button type="button" class="paste-import" (click)="importText(pasteBox.value, section)">{{ 'DATA_IMPORT' | translate }}</button>
+		}
+	}
+	<p class="message" role="status" [class.is-error]="message()?.isError">
+		@if (activeSection() === section && message(); as current) {
+			{{ current.key | translate:current.params }}
+		}
+	</p>
+</ng-template>
+
+<dialog #restoreDialog tabindex="-1" class="restore-choice" aria-labelledby="restore-choice-title" aria-describedby="restore-choice-text" (close)="cancelPending()" (click)="onRestoreClick($event)" (keydown)="$event.stopPropagation()">
+	<div class="content">
+		<h2 id="restore-choice-title">{{ 'DATA_IMPORT' | translate }}</h2>
+		<p id="restore-choice-text">{{ 'DATA_MERGE_ASK' | translate }}</p>
+		<div class="buttons">
+			<button type="button" class="merge" (click)="mergePending()">{{ 'DATA_MERGE' | translate }}</button>
+			<button type="button" class="replace" (click)="replacePending()">{{ 'DATA_REPLACE' | translate }}</button>
+			<button type="button" class="cancel" autofocus (click)="cancelPending()">{{ 'DATA_CANCEL' | translate }}</button>
+		</div>
+	</div>
+</dialog>

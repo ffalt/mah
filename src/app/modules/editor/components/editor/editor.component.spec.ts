@@ -90,21 +90,21 @@ describe('EditorComponent', () => {
 	});
 
 	describe('close', () => {
-		it('should emit closeEvent when in manager mode', () => {
+		it('should emit closeEvent when in manager mode', async () => {
 			const listener = vi.fn();
 			component.closeEvent.subscribe(listener);
-			component.close();
+			await component.close();
 			expect(listener).toHaveBeenCalledTimes(1);
 		});
 
-		it('should set mode to manager when in edit mode with no layout', () => {
+		it('should set mode to manager when in edit mode with no layout', async () => {
 			component.mode.set('edit');
 			component.layout.set(undefined);
-			component.close();
+			await component.close();
 			expect(component.mode()).toBe('manager');
 		});
 
-		it('should set mode to manager when edit has no unsaved changes', () => {
+		it('should set mode to manager when edit has no unsaved changes', async () => {
 			component.mode.set('edit');
 			component.layout.set({
 				id: '',
@@ -114,8 +114,21 @@ describe('EditorComponent', () => {
 				category: 'Custom',
 				mapping: []
 			});
-			component.close();
+			await component.close();
 			expect(component.mode()).toBe('manager');
+		});
+	});
+
+	describe('close with unsaved changes', () => {
+		it.each([[false, 'edit'], [true, 'manager']])('should wait for an async confirmation answering %s', async (answer, mode) => {
+			vi.spyOn(window, 'confirm').mockReturnValue(Promise.resolve(answer) as unknown as boolean);
+			Object.defineProperty(component, 'layoutComponent', { value: () => ({ hasChanged: true }) });
+			component.mode.set('edit');
+			component.layout.set({ id: '', originalId: 'test', name: 'Test', by: '', category: 'Custom', mapping: [] });
+
+			await component.close();
+
+			expect(component.mode()).toBe(mode);
 		});
 	});
 
@@ -183,12 +196,22 @@ describe('EditorComponent', () => {
 	});
 
 	describe('exportLayouts', () => {
-		it('should call downloadMahLayouts with layout items', () => {
-			downloadMahLayoutsSpy.mockImplementation(() => undefined);
+		it('should call downloadMahLayouts with layout items', async () => {
+			downloadMahLayoutsSpy.mockResolvedValue(true);
 			const items: Array<Layout> = [{ id: '1', name: 'L', category: 'Cat', mapping: [] }];
 			mockLayoutService.layouts.items = items;
-			component.exportLayouts();
+			await component.exportLayouts();
 			expect(downloadMahLayoutsSpy).toHaveBeenCalledWith(items);
+		});
+
+		it('should report a failed export', async () => {
+			downloadMahLayoutsSpy.mockRejectedValue(new Error('disk full'));
+			const alertSpy = vi.spyOn(window, 'alert').mockReturnValue(undefined);
+
+			await component.exportLayouts();
+
+			expect(alertSpy).toHaveBeenCalledWith('DATA_FAILED');
+			alertSpy.mockRestore();
 		});
 	});
 });

@@ -1,0 +1,95 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	fieldset {
+		border: 1px solid var(--main-bg-color-lt);
+		border-radius: 8px;
+		padding: 8px 12px 12px;
+		margin: 0;
+		min-width: 0;
+
+		legend {
+			padding: 0 6px;
+			font-weight: bold;
+		}
+	}
+
+	.note {
+		padding: 4px 12px;
+	}
+
+	.external-link {
+		cursor: pointer;
+		color: var(--main-content-link-color);
+		text-decoration: underline;
+
+		&:hover {
+			color: var(--main-content-link-hover-color);
+		}
+	}
+
+	.buttons {
+		display: flex;
+		flex-flow: row wrap;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.manual {
+		display: block;
+		margin-top: 8px;
+
+		textarea {
+			display: block;
+			box-sizing: border-box;
+			width: 100%;
+			margin: 4px 0 8px;
+			font-family: monospace;
+			resize: vertical;
+			word-break: break-all;
+			background-color: var(--input-background-color);
+			color: var(--input-text-color);
+		}
+	}
+
+	.restore-choice {
+		margin: auto;
+		padding: 0;
+		width: 480px;
+		max-width: calc(100% - 32px);
+		border: 1px solid var(--dialog-border-color);
+		border-radius: 12px;
+		background-color: var(--dialog-background-color);
+		color: var(--main-content-text-color);
+		box-shadow: var(--overlay-popup-shadow);
+
+		&::backdrop {
+			background-color: rgb(0 0 0 / 60%);
+		}
+
+		.content {
+			padding: 1.5em;
+		}
+
+		h2 {
+			margin-bottom: 12px;
+			text-align: center;
+			color: var(--dialog-headline-color);
+		}
+
+		.buttons {
+			justify-content: center;
+			margin-top: 20px;
+		}
+	}
+
+	.message {
+		margin-top: 8px;
+
+		&.is-error {
+			color: var(--text-error-color);
+		}
+	}
+}

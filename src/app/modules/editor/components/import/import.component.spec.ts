@@ -41,7 +41,7 @@ describe('ImportComponent', () => {
 		mockLayoutService = {
 			layouts: { items: [] },
 			expandLayout: vi.fn(),
-			storeCustomLayouts: vi.fn()
+			storeCustomLayouts: vi.fn().mockReturnValue({ added: [], stored: true })
 		};
 
 		await TestBed.configureTestingModule({
@@ -116,6 +116,17 @@ describe('ImportComponent', () => {
 
 			const logEntries = fixture.debugElement.queryAll(By.css('.log-zone p.layout'));
 			expect(logEntries).toHaveLength(1);
+		});
+
+		it('should report a failure instead of success when nothing could be stored', async () => {
+			mockImportLayouts.mockResolvedValue([makeLoadLayout('full-id')]);
+			mockLayoutService.expandLayout.mockReturnValue(makeLayout('full-id'));
+			mockLayoutService.storeCustomLayouts.mockReturnValue({ added: ['full-id'], stored: false });
+			(LayoutService as unknown as { layout2loadLayout: Mock }).layout2loadLayout = vi.fn().mockReturnValue(makeLoadLayout('full-id'));
+
+			await component.importLayouts([new File(['{}'], 'boards.mah')]);
+
+			expect(component.logs()).toEqual([{ key: 'DATA_FAILED', isError: true }]);
 		});
 
 		it('should add error log for duplicate layout', async () => {

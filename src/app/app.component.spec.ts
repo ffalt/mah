@@ -118,6 +118,7 @@ describe('AppComponent', () => {
 	describe('checkImport', () => {
 		let app: AppComponent;
 		let layoutService: LayoutService;
+		let storeCustomLayouts: Mock;
 
 		beforeEach(() => {
 			const fixture = TestBed.createComponent(AppComponent);
@@ -125,7 +126,7 @@ describe('AppComponent', () => {
 			layoutService = app.layoutService;
 			layoutService.layouts.items = [];
 			vi.spyOn(layoutService, 'expandLayout').mockReturnValue(MOCK_LAYOUT);
-			vi.spyOn(layoutService, 'storeCustomLayouts').mockImplementation(() => 1);
+			storeCustomLayouts = vi.spyOn(app.app.storage, 'storeCustomLayouts').mockReturnValue(true);
 		});
 
 		const checkImport = async (app: AppComponent, input: string | null): Promise<Array<string>> =>
@@ -133,20 +134,20 @@ describe('AppComponent', () => {
 
 		it('returns [] for null input', async () => {
 			expect(await checkImport(app, null)).toEqual([]);
-			expect(layoutService.storeCustomLayouts).not.toHaveBeenCalled();
+			expect(storeCustomLayouts).not.toHaveBeenCalled();
 		});
 
 		it('imports a valid layout and returns its id', async () => {
 			const result = await checkImport(app, b64(makeMah()));
 			expect(result).toEqual(['test-id']);
-			expect(layoutService.storeCustomLayouts).toHaveBeenCalledTimes(1);
+			expect(storeCustomLayouts).toHaveBeenCalledTimes(1);
 		});
 
 		it('does not re-import a layout already in layouts', async () => {
 			layoutService.layouts.items = [MOCK_LAYOUT];
 			const result = await checkImport(app, b64(makeMah()));
 			expect(result).toEqual(['test-id']);
-			expect(layoutService.storeCustomLayouts).not.toHaveBeenCalled();
+			expect(storeCustomLayouts).not.toHaveBeenCalled();
 		});
 
 		it('imports multiple valid layouts', async () => {
@@ -157,13 +158,13 @@ describe('AppComponent', () => {
 				.mockReturnValueOnce(layout2);
 			const result = await checkImport(app, b64(makeMah([makeLayout(), loadLayout2])));
 			expect(result).toEqual(['test-id', 'id-2']);
-			expect(layoutService.storeCustomLayouts).toHaveBeenCalledTimes(1);
+			expect(storeCustomLayouts).toHaveBeenCalledTimes(1);
 		});
 
 		it('does not store duplicate layout ids within the same import', async () => {
 			const result = await checkImport(app, b64(makeMah([makeLayout(), makeLayout()])));
 			expect(result).toEqual(['test-id', 'test-id']);
-			const storedLayouts: Array<LoadLayout> = (layoutService.storeCustomLayouts as Mock).mock.calls[0][0];
+			const storedLayouts: Array<LoadLayout> = storeCustomLayouts.mock.calls[0][0];
 			expect(storedLayouts).toHaveLength(1);
 		});
 
@@ -173,7 +174,7 @@ describe('AppComponent', () => {
 				throw new Error('expand error');
 			});
 			expect(await checkImport(app, b64(makeMah()))).toEqual([]);
-			expect(layoutService.storeCustomLayouts).not.toHaveBeenCalled();
+			expect(storeCustomLayouts).not.toHaveBeenCalled();
 		});
 
 		it('logs a warning when layouts were parsed but none could be expanded', async () => {

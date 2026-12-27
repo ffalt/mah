@@ -88,8 +88,8 @@ export async function enterZenMode(page: Page) {
 	await expect(page.locator('app-zen-controls')).toBeVisible({ timeout: 2000 });
 }
 
-export async function openHelpDialog(page: Page) {
-	return openDialog(page, 'button:has(app-icon-logo)', 'overlay-help');
+export async function openAppDialog(page: Page) {
+	return openDialog(page, 'button:has(app-icon-logo)', 'overlay-app');
 }
 
 export async function openInfoDialog(page: Page) {
@@ -202,8 +202,8 @@ export async function setTheme(page: Page, theme: string) {
 	return overlaySettings;
 }
 
-export async function captureSettingsScreenshots(page: Page) {
-	const probeOverlay = await openSettingsDialog(page);
+async function captureTabbedDialogScreenshots(page: Page, open: (page: Page) => Promise<Locator>, name: string, selector: string) {
+	const probeOverlay = await open(page);
 	const tabsLabels = probeOverlay.locator('.tabs-labels');
 	const hasVisibleTabs = await tabsLabels.isVisible();
 	if (hasVisibleTabs) {
@@ -212,27 +212,29 @@ export async function captureSettingsScreenshots(page: Page) {
 		await closeOverlay(probeOverlay);
 
 		for (let index = 0; index < count; index++) {
-			const overlaySettings = await openSettingsDialog(page);
-			const input = overlaySettings.locator('.tabs-input').nth(index);
+			const overlay = await open(page);
+			const input = overlay.locator('.tabs-input').nth(index);
 			const tabId = (await input.getAttribute('id')) ?? `tab-${index}`;
-			const tabLabel = overlaySettings.locator(`.tabs-labels label[for="${tabId}"]`);
+			const tabLabel = overlay.locator(`.tabs-labels label[for="${tabId}"]`);
 			await tabLabel.waitFor({ state: 'visible' });
 			await tabLabel.click();
-			await captureDialogScreenshots(page, overlaySettings, `settings-${tabId}`, 'app-settings');
-			await closeOverlay(overlaySettings);
+			await captureDialogScreenshots(page, overlay, `${name}-${tabId}`, selector);
+			await closeOverlay(overlay);
 		}
 	} else {
-		await captureDialogScreenshots(page, probeOverlay, 'settings', 'app-settings');
+		await captureDialogScreenshots(page, probeOverlay, name, selector);
 		if (await probeOverlay.isVisible()) {
 			await closeOverlay(probeOverlay);
 		}
 	}
 }
 
-export async function captureHelpScreenshots(page: Page) {
-	const overlayHelp = await openHelpDialog(page);
-	await captureDialogScreenshots(page, overlayHelp, 'help', 'app-help');
-	await closeOverlay(overlayHelp);
+export async function captureSettingsScreenshots(page: Page) {
+	await captureTabbedDialogScreenshots(page, openSettingsDialog, 'settings', 'app-settings');
+}
+
+export async function captureAppDialogScreenshots(page: Page) {
+	await captureTabbedDialogScreenshots(page, openAppDialog, 'app', 'app-dialog-content');
 }
 
 export async function captureInfoScreenshots(page: Page) {

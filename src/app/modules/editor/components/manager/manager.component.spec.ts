@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { LayoutService } from '../../../../service/layout.service';
@@ -16,6 +16,14 @@ const makeLayout = (name: string, overrides: Partial<Layout> = {}): Layout => ({
 	custom: true,
 	...overrides
 });
+
+@Component({
+	template: '<app-manager-component [inputLayouts]="layoutService.layouts.items" />',
+	imports: [ManagerComponent]
+})
+class HostComponent {
+	readonly layoutService = inject(LayoutService);
+}
 
 describe('ManagerComponent', () => {
 	let component: ManagerComponent;
@@ -68,6 +76,38 @@ describe('ManagerComponent', () => {
 			component.editLayout(layout);
 			expect(emitted).toHaveLength(1);
 			expect(emitted[0]).toBe(layout);
+		});
+	});
+
+	describe('deleting with a confirmation that is answered later', () => {
+		it.each([
+			['one layout', '.icon-button-danger', ['b']],
+			['all layouts', '.action-danger', []]
+		])('should no longer list %s', async (_name, button, remaining) => {
+			const removeFromService = (): void => {
+				mockLayoutService.layouts.items = mockLayoutService.layouts.items.filter(layout => remaining.includes(layout.id));
+			};
+			mockLayoutService.layouts.items = [makeLayout('a'), makeLayout('b')];
+			mockLayoutService.removeCustomLayout.mockImplementation(removeFromService);
+			mockLayoutService.removeAllCustomLayouts.mockImplementation(removeFromService);
+			const confirm = vi.spyOn(window, 'confirm').mockImplementation(() => new Promise<boolean>(resolve => {
+				setTimeout(() => {
+					resolve(true);
+				}, 50);
+			}) as unknown as boolean);
+			const host = TestBed.createComponent(HostComponent);
+			host.autoDetectChanges();
+			await host.whenStable();
+			const element = host.nativeElement as HTMLElement;
+			const deleteButtons = (): number => element.querySelectorAll('.icon-button-danger').length;
+			expect(deleteButtons()).toBe(2);
+
+			element.querySelector<HTMLButtonElement>(button)?.click();
+
+			await vi.waitFor(() => {
+				expect(deleteButtons()).toBe(remaining.length);
+			});
+			confirm.mockRestore();
 		});
 	});
 
@@ -171,37 +211,37 @@ describe('ManagerComponent', () => {
 	});
 
 	describe('removeCustomLayout', () => {
-		it('should call layoutService.removeCustomLayout and stop propagation when confirmed', () => {
+		it('should call layoutService.removeCustomLayout and stop propagation when confirmed', async () => {
 			vi.spyOn(window, 'confirm').mockReturnValue(true);
 			const layout = makeLayout('Custom', { custom: true });
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
-			component.removeCustomLayout(event, layout);
+			await component.removeCustomLayout(event, layout);
 			expect(mockLayoutService.removeCustomLayout).toHaveBeenCalledWith([layout.id]);
 			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 
-		it('should not remove anything when the confirmation is declined', () => {
-			vi.spyOn(window, 'confirm').mockReturnValue(false);
+		it('should not remove anything when the confirmation is declined', async () => {
+			vi.spyOn(window, 'confirm').mockReturnValue(Promise.resolve(false) as unknown as boolean);
 			const layout = makeLayout('Custom', { custom: true });
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
-			component.removeCustomLayout(event, layout);
+			await component.removeCustomLayout(event, layout);
 			expect(mockLayoutService.removeCustomLayout).not.toHaveBeenCalled();
 		});
 	});
 
 	describe('removeCustomLayouts', () => {
-		it('should call layoutService.removeAllCustomLayouts and stop propagation when confirmed', () => {
+		it('should call layoutService.removeAllCustomLayouts and stop propagation when confirmed', async () => {
 			vi.spyOn(window, 'confirm').mockReturnValue(true);
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
-			component.removeCustomLayouts(event);
+			await component.removeCustomLayouts(event);
 			expect(mockLayoutService.removeAllCustomLayouts).toHaveBeenCalled();
 			expect(event.stopPropagation as Mock).toHaveBeenCalled();
 		});
 
-		it('should not remove anything when the confirmation is declined', () => {
-			vi.spyOn(window, 'confirm').mockReturnValue(false);
+		it('should not remove anything when the confirmation is declined', async () => {
+			vi.spyOn(window, 'confirm').mockReturnValue(Promise.resolve(false) as unknown as boolean);
 			const event = { stopPropagation: vi.fn() } as unknown as MouseEvent;
-			component.removeCustomLayouts(event);
+			await component.removeCustomLayouts(event);
 			expect(mockLayoutService.removeAllCustomLayouts).not.toHaveBeenCalled();
 		});
 	});
