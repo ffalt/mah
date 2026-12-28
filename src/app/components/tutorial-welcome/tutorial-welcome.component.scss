@@ -1,0 +1,266 @@
+@use "../../style/art-tile";
+@use "../../style/mixins";
+
+@mixin side-by-side {
+	@media only screen and (width >= 700px), only screen and (width >= 480px) and (orientation: landscape) {
+		@content;
+	}
+}
+
+@mixin low-height {
+	@media only screen and (height <= 420px) {
+		@content;
+	}
+}
+
+:host {
+	--welcome-accent: color-mix(in oklab, var(--dialog-headline-color) 88%, var(--main-content-text-color));
+
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+.tutorial-welcome {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+
+	@include side-by-side {
+		flex-direction: row;
+	}
+}
+
+.welcome-hero {
+	position: relative;
+	flex: 1 0 30%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-height: 0;
+	padding: 1em;
+	overflow: hidden;
+	color: var(--main-text-color);
+	background:
+		radial-gradient(circle at 50% 55%, rgb(255 255 255 / 16%), transparent 65%),
+		linear-gradient(160deg, var(--main-bg-color), var(--main-bg-color-dk));
+
+	@include side-by-side {
+		flex: 0 0 42%;
+		padding: 1.6em 1em;
+	}
+
+	@include low-height {
+		flex-basis: 36%;
+		padding: 0.8em;
+	}
+}
+
+.welcome-hero .welcome-watermark {
+	position: absolute;
+	color: var(--main-text-color);
+	inset-inline-end: -0.2em;
+	bottom: -0.25em;
+	display: block;
+	font-size: 15em;
+	line-height: 1;
+	opacity: 0.07;
+	pointer-events: none;
+}
+
+.welcome-brand {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	font-size: 1.15em;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.welcome-art {
+	position: relative;
+	flex: 1;
+	width: 100%;
+	max-width: 24em;
+	min-height: 0;
+	overflow: visible;
+}
+
+.art-stage {
+	@include art-tile.stage("welcome-tile-cast");
+
+	rect.match {
+		fill: none;
+		stroke: #ffc93c;
+		stroke-width: 3;
+		filter: drop-shadow(0 0 5px #ffc93c);
+		animation: welcome-match 0.5s 0.9s ease-out both;
+	}
+}
+
+.art-tile {
+	animation: welcome-deal 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.welcome-body {
+	flex: 0 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 1em;
+	min-width: 0;
+	min-height: 0;
+	padding: 1.3em;
+
+	@include side-by-side {
+		flex: 1;
+		padding: 2em;
+	}
+
+	@include low-height {
+		gap: 0.6em;
+		padding: 0.9em 1.3em;
+	}
+}
+
+.welcome-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-width: thin;
+
+	h1 {
+		margin: auto 0 0.4em;
+		font-size: 2em;
+		line-height: 1.15;
+		color: var(--dialog-headline-color);
+
+		@include mixins.respond-to(femto-down) {
+			font-size: 1.6em;
+		}
+
+		@include low-height {
+			font-size: 1.5em;
+		}
+	}
+}
+
+.welcome-lead {
+	line-height: 1.45;
+	color: var(--main-content-text-color);
+
+	@include low-height {
+		line-height: 1.3;
+	}
+}
+
+.welcome-benefits {
+	display: flex;
+	flex-direction: column;
+	gap: 0.7em;
+	margin: 1.3em 0 auto;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 0.8em;
+		font-size: 0.95em;
+		line-height: 1.3;
+	}
+
+	@include low-height {
+		gap: 0.35em;
+		margin-top: 0.7em;
+	}
+}
+
+.welcome-badge {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2.3em;
+	height: 2.3em;
+	border-radius: 0.7em;
+	color: var(--welcome-accent);
+	background-color: color-mix(in oklab, var(--welcome-accent) 14%, transparent);
+
+	@include low-height {
+		width: 1.8em;
+		height: 1.8em;
+	}
+}
+
+.welcome-badge-directional:dir(rtl) {
+	transform: scaleX(-1);
+}
+
+.welcome-actions {
+	flex: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6em;
+
+	button {
+		flex: 1 1 auto;
+
+		@include low-height {
+			padding-block: 6px;
+			padding-inline: 10px;
+		}
+	}
+
+	.welcome-start {
+		flex-grow: 3;
+		border-color: transparent;
+		font-size: 1.05em;
+		font-weight: 600;
+		color: var(--dialog-background-color);
+		background-color: var(--welcome-accent);
+
+		&:hover {
+			background-color: color-mix(in oklab, var(--welcome-accent) 86%, var(--main-content-text-color));
+		}
+	}
+
+	.welcome-skip {
+		border-color: transparent;
+		color: var(--main-content-text-color-muted);
+		background-color: transparent;
+
+		&:hover {
+			background-color: var(--dialog-background-color-hover);
+		}
+	}
+
+	.welcome-start, .welcome-skip {
+		&:focus-visible {
+			outline: 2px solid var(--focus-ring-color);
+			outline-offset: 2px;
+		}
+	}
+}
+
+@keyframes welcome-deal {
+	from {
+		opacity: 0;
+		transform: translateY(-40px);
+	}
+}
+
+@keyframes welcome-match {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.art-tile, .art-stage rect.match {
+		animation: none;
+	}
+}

@@ -6,12 +6,13 @@ import type { Stone } from '../../model/stone';
 import { createTutorialBoard, TUTORIAL_STEPS, type TutorialStep } from '../../model/tutorial';
 import { AppService } from '../../service/app.service';
 import { BoardComponent } from '../board/board.component';
+import { TutorialWelcomeComponent } from '../tutorial-welcome/tutorial-welcome.component';
 
 @Component({
 	selector: 'app-tutorial',
 	templateUrl: './tutorial.component.html',
 	styleUrls: ['./tutorial.component.scss'],
-	imports: [BoardComponent, TranslatePipe]
+	imports: [BoardComponent, TranslatePipe, TutorialWelcomeComponent]
 })
 export class TutorialComponent implements OnDestroy {
 	readonly completed = output();

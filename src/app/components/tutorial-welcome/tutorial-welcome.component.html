@@ -1,0 +1,77 @@
+<div class="tutorial-welcome">
+	<div class="welcome-hero">
+		<app-icon-logo class="welcome-watermark"/>
+		<div class="welcome-brand"><app-icon-logo/>{{ app.name }}</div>
+		<svg class="welcome-art" viewBox="12 16 236 206" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+			<defs>
+				<filter id="welcome-tile-cast" x="-60%" y="-60%" width="220%" height="220%">
+					<feGaussianBlur in="SourceGraphic" stdDeviation="4"/>
+				</filter>
+				<clipPath id="welcome-image-clip">
+					<rect
+						[attr.x]="imageCut()[0]"
+						[attr.y]="imageCut()[1]"
+						[attr.width]="imageCut()[2]"
+						[attr.height]="imageCut()[3]"
+						rx="10" ry="10"/>
+				</clipPath>
+				<defs
+					app-image-set-loader
+					[imageSet]="app.settings.tileset()"
+					[kyodaiUrl]="app.settings.kyodaiUrl()"
+					[dark]="app.settings.dark()"
+					prefix="welcome_"
+				></defs>
+			</defs>
+			<g
+				class="art-stage"
+				[class.dark]="app.settings.dark()"
+				[class.contrast]="app.settings.contrast()"
+				[class.tile3d]="app.settings.tile3d()"
+			>
+				@for (tile of tiles; track $index) {
+					<g [attr.transform]="tile.transform">
+						<g class="art-tile" [class.art-tile-pair]="tile.pair" [style.animation-delay.ms]="$index * 80">
+							@if (app.settings.shadows()) {
+								<rect class="shadow" x="-1" y="1" width="80" height="104" rx="12" ry="12"/>
+							}
+							@if (app.settings.tile3d()) {
+								<rect class="side" x="5" y="5" width="75" height="100" rx="10" ry="10"/>
+							}
+							<rect class="stone" x="0" y="0" width="75" height="100" rx="10" ry="10"/>
+							@if (app.settings.tile3d()) {
+								<rect class="bevel" x="1.5" y="1.5" width="72" height="97" rx="8.5" ry="8.5"/>
+							}
+							<use
+								[attr.xlink:href]="'#welcome_' + tile.image"
+								[attr.x]="imagePos()[0]"
+								[attr.y]="imagePos()[1]"
+								[attr.width]="imagePos()[2]"
+								[attr.height]="imagePos()[3]"
+								clip-path="url(#welcome-image-clip)"
+							/>
+							@if (tile.pair) {
+								<rect class="match" x="0" y="0" width="75" height="100" rx="10" ry="10"/>
+							}
+						</g>
+					</g>
+				}
+			</g>
+		</svg>
+	</div>
+	<div class="welcome-body">
+		<div class="welcome-content">
+			<h1>{{ 'TUTORIAL_WELCOME_TITLE' | translate }}</h1>
+			<p class="welcome-lead">{{ 'TUTORIAL_WELCOME_DESC' | translate }}</p>
+			<ul class="welcome-benefits">
+				<li><span class="welcome-badge"><app-icon-ok/></span>{{ 'TUTORIAL_WELCOME_BENEFIT_1' | translate }}</li>
+				<li><span class="welcome-badge"><app-icon-hint/></span>{{ 'TUTORIAL_WELCOME_BENEFIT_2' | translate }}</li>
+				<li><span class="welcome-badge welcome-badge-directional"><app-icon-right/></span>{{ 'TUTORIAL_WELCOME_BENEFIT_3' | translate }}</li>
+			</ul>
+		</div>
+		<div class="welcome-actions">
+			<button type="button" class="welcome-start" (click)="startEvent.emit()">{{ 'TUTORIAL_WELCOME_START' | translate }}</button>
+			<button type="button" class="welcome-skip" (click)="skipEvent.emit()">{{ 'TUTORIAL_SKIP' | translate }}</button>
+		</div>
+	</div>
+</div>

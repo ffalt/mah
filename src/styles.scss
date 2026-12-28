@@ -870,6 +870,29 @@ p {
 	&.overlay-tutorial {
 		z-index: 10020;
 
+		.overlay-popup {
+			@include mixins.respond-to(jumbo-up) {
+				max-width: 1400px;
+				max-height: 1050px;
+			}
+
+			// the welcome page brings its own header and runs edge to edge
+			&:has(app-tutorial-welcome) {
+				padding: 0;
+				overflow: hidden;
+				outline: none;
+
+				.dialog-header {
+					display: none;
+				}
+
+				app-tutorial {
+					border-top: none;
+					padding-top: 0;
+				}
+			}
+		}
+
 		@include mixins.respond-to-height(tiny-down) {
 			.dialog-header {
 				display: none;

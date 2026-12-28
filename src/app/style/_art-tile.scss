@@ -1,0 +1,82 @@
+@mixin stage($cast-filter-id) {
+	rect.shadow {
+		fill: #05120c;
+		opacity: 0.38;
+		stroke-width: 0;
+		filter: url("##{$cast-filter-id}");
+	}
+
+	rect.stone {
+		fill: #FFF9E5;
+		stroke-width: 1;
+		stroke: black;
+	}
+
+	&.tile3d {
+		rect.side {
+			fill: #a89488;
+			stroke-width: 0;
+		}
+
+		rect.stone {
+			stroke: #a09085;
+		}
+
+		rect.bevel {
+			fill: none;
+			stroke-width: 1.5;
+			stroke: rgb(255 255 255 / 85%);
+		}
+	}
+
+	&.contrast {
+		rect.stone {
+			stroke-width: 2;
+		}
+
+		rect.shadow {
+			opacity: 0.5;
+		}
+
+		&.tile3d rect.side {
+			fill: #7a6c63;
+		}
+	}
+
+	&.dark {
+		rect.shadow {
+			opacity: 0.6;
+			fill: #000;
+		}
+
+		rect.stone {
+			fill: #000;
+			stroke: #9d948c;
+		}
+
+		&.tile3d {
+			rect.side {
+				fill: #5a524e;
+			}
+
+			rect.stone {
+				fill: #1a1512;
+				stroke: #6a5e58;
+			}
+
+			rect.bevel {
+				stroke: rgb(255 255 255 / 12%);
+			}
+		}
+
+		&.contrast {
+			rect.shadow {
+				opacity: 0.75;
+			}
+
+			&.tile3d rect.side {
+				fill: #3e3834;
+			}
+		}
+	}
+}

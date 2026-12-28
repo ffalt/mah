@@ -1,19 +1,5 @@
 @if (currentStepIndex() === -1) {
-	<div class="tutorial-welcome">
-		<div class="tutorial-welcome-content">
-			<h1>{{ 'TUTORIAL_WELCOME_TITLE' | translate }}</h1>
-			<p class="lead">{{ 'TUTORIAL_WELCOME_DESC' | translate }}</p>
-			<ul class="welcome-benefits">
-				<li>{{ 'TUTORIAL_WELCOME_BENEFIT_1' | translate }}</li>
-				<li>{{ 'TUTORIAL_WELCOME_BENEFIT_2' | translate }}</li>
-				<li>{{ 'TUTORIAL_WELCOME_BENEFIT_3' | translate }}</li>
-			</ul>
-			<div class="tutorial-welcome-actions">
-				<button type="button" class="tutorial-btn-primary" (click)="start()">{{ 'TUTORIAL_WELCOME_START' | translate }}</button>
-				<button type="button" class="tutorial-btn-skip" (click)="skip()">{{ 'TUTORIAL_SKIP' | translate }}</button>
-			</div>
-		</div>
-	</div>
+	<app-tutorial-welcome (startEvent)="start()" (skipEvent)="skip()"/>
 } @else if (currentStepIndex() === steps.length) {
 	<div class="tutorial-complete">
 		<h2>{{ 'TUTORIAL_COMPLETE_TITLE' | translate }}</h2>
