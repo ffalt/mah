@@ -1,1 +1,0 @@
-import{t as bt}from"./chunk-pjB4Wa-Z.js";import"./main-FTR2XUAU.js";export{bt as WorkerService};
