@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.2.0](https://github.com/ffalt/mah/compare/v2.1.3...v2.2.0) (2026-12-28)
+
+### Features
+
+* **settings:** importing/exporting all settings, high scores, etc. via file or copy&paste ([cc24c9f](https://github.com/ffalt/mah/commit/cc24c9f5fe16f6477fb4e7a274592bde8327ef38))
+
 ## [2.1.3](https://github.com/ffalt/mah/compare/v2.1.2...v2.1.3) (2026-12-21)
 
 ### Bug Fixes
