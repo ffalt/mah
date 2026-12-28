@@ -47,6 +47,8 @@ The original open-source Mahjong Solitaire game powering many Mahjong experience
 
 💾 **Auto-save** - your game state and best times are saved locally in your browser, never to the cloud
 
+📦 **Backup and restore** - export your settings, statistics, daily challenges and custom boards as a file or text, and restore them on another device/browser/app
+
 📱 **Cross-platform** - runs in the browser, on desktop (macOS, Windows, Linux), and on Android
 
 🌍 **40 languages** - English, العربية, বাংলা, Català, Čeština, Dansk, Deutsch, Ελληνικά, Español, Euskara, فارسی, Suomi, Filipino, Français, Gaeilge, हिन्दी, Magyar, Bahasa Indonesia, Íslenska, Italiano, 日本語, 한국어, Монгол, Bahasa Melayu, Nederlands, Norsk, Polski, Português, Română, Русский, Svenska, Kiswahili, தமிழ், తెలుగు, ไทย, Türkçe, Українська, اردو, Tiếng Việt, 中文
