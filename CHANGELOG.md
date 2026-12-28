@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.2.1](https://github.com/ffalt/mah/compare/v2.2.0...v2.2.1) (2026-12-28)
+
+### Features
+
+* **tutorial:** redesign the first welcome screen ([020bf82](https://github.com/ffalt/mah/commit/020bf82007488a8416a0ce84fe1e431ec734fb9a))
+
 ## [2.2.0](https://github.com/ffalt/mah/compare/v2.1.3...v2.2.0) (2026-12-28)
 
 ### Features
