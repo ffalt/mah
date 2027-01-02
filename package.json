@@ -37,9 +37,7 @@
     "@angular/common": "22.3.4",
     "@angular/compiler": "22.3.4",
     "@angular/core": "22.3.4",
-    "@angular/forms": "22.3.4",
     "@angular/platform-browser": "22.3.4",
-    "@angular/platform-server": "22.3.4",
     "@ngx-translate/core": "18.2.0",
     "@ngx-translate/http-loader": "18.2.0",
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
@@ -51,15 +49,8 @@
     "rxjs": "7.8.2",
     "zzfx": "1.4.0"
   },
-  "overrides": {
-    "brace-expansion": "5.1.6",
-    "babel-plugin-istanbul": {
-      "test-exclude": "7.0.2"
-    }
-  },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "3.2.1",
-    "@analogjs/vitest-angular": "3.2.1",
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
